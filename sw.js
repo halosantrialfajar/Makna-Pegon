@@ -12,5 +12,5 @@ self.addEventListener('fetch',e=>{
  if(!own&&!lib)return;
  const put=res=>{if(res.ok||res.type==='opaque'){const copy=res.clone();caches.open(C).then(c=>c.put(r,copy))}return res};
  /* file aplikasi: ambil yang terbaru, pakai simpanan bila offline; pustaka: pakai simpanan dulu */
- e.respondWith(own?fetch(r).then(put).catch(()=>caches.match(r,{ignoreSearch:true})):caches.match(r).then(m=>m||fetch(r).then(put)));
+ e.respondWith(own?fetch(r,{cache:'no-cache'}).then(put).catch(()=>caches.match(r,{ignoreSearch:true})):caches.match(r).then(m=>m||fetch(r).then(put)));
 });

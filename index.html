@@ -135,13 +135,14 @@ textarea{min-height:90px}
     <label>Kemiringan makna: <span id="v_ang"></span>°</label><input type="range" id="ang" min="0" max="30">
    </div>
    <div class="card"><label>Simpan online (Firebase)</label>
-<input id="em" type="email" placeholder="Email" autocomplete="username" style="width:100%">
+<input id="em" type="text" placeholder="Username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" style="width:100%">
 <input id="pw" type="password" placeholder="Kata sandi (min. 6 karakter)" autocomplete="current-password" style="width:100%;margin-top:8px">
 <div class="row"><button class="btn pri" id="li">Masuk</button><button class="btn" id="rg">Daftar</button><button class="btn" id="lo">Keluar</button></div>
 <div class="row"><button class="btn pri" id="cu">Sinkronkan</button></div>
 <label><input type="checkbox" id="au" style="width:auto"> Sinkron otomatis</label>
 <p class="hint">Mengirim isian HP ini dan mengambil isian HP lain sekaligus. Jika halaman yang sama diubah di dua HP, keduanya disimpan sebagai dua halaman.</p>
 <p class="hint" id="cs">Belum masuk.</p></div>
+   <div class="card"><label>Aplikasi</label><div class="row"><button class="btn pri" id="rl">Muat ulang aplikasi</button></div><p class="hint">Ketuk sesudah ada pembaruan. Data Anda tidak terhapus.</p></div>
    <div class="card"><label>Cadangan file (semua project)</label><div class="row"><button class="btn pri" id="fx">Unduh cadangan</button><button class="btn" id="fi">Pulihkan dari file</button></div><input type="file" id="ff" accept="application/json,.json" hidden></div>
    <div class="card"><label>Cadangan data (salin teks ini untuk disimpan, tempel untuk memulihkan)</label><textarea id="bk"></textarea><div class="row"><button class="btn" id="bm">Buat cadangan</button><button class="btn pri" id="br">Pulihkan</button></div></div>
   </section>
@@ -695,12 +696,16 @@ let fbP;
 const fb=()=>fbP||(fbP=(async()=>{
  const [A,U,F]=await Promise.all(['app.js','auth.js','firestore-lite.js'].map(n=>import(FB+n)));
  const app=A.initializeApp(FBCFG),au=U.getAuth(app),db=F.getFirestore(app);
- await new Promise(ok=>{U.onAuthStateChanged(au,u=>{$('cs').textContent=u?'Masuk sebagai '+u.email:'Belum masuk.';ok()})});
+ await new Promise(ok=>{U.onAuthStateChanged(au,u=>{$('cs').textContent=u?'Masuk sebagai '+u.email.replace(DOM,''):'Belum masuk.';ok()})});
  return{U,F,au,db};
 })().catch(e=>{fbP=null;throw e}));
-const ERR={'auth/invalid-credential':'Email atau kata sandi salah.','auth/email-already-in-use':'Email sudah terdaftar. Ketuk Masuk.','auth/weak-password':'Kata sandi minimal 6 karakter.','auth/invalid-email':'Format email salah.','auth/operation-not-allowed':'Aktifkan Email/Password di Authentication.','auth/configuration-not-found':'Authentication belum diaktifkan di Firebase.','permission-denied':'Ditolak. Periksa Rules Firestore.','not-found':'Database Firestore belum dibuat.','data-tidak-lengkap':'Data online tidak lengkap. Sinkron dibatalkan.'};
+const ERR={'auth/invalid-credential':'Username atau kata sandi salah.','auth/email-already-in-use':'Username sudah dipakai. Kalau itu milik Anda, ketuk Masuk.','auth/weak-password':'Kata sandi minimal 6 karakter.','auth/invalid-email':'Username tidak valid.','auth/operation-not-allowed':'Aktifkan Email/Password di Authentication.','auth/configuration-not-found':'Authentication belum diaktifkan di Firebase.','permission-denied':'Ditolak. Periksa Rules Firestore.','not-found':'Database Firestore belum dibuat.','data-tidak-lengkap':'Data online tidak lengkap. Sinkron dibatalkan.'};
+const DOM='@makna-pegon.firebaseapp.com';
+const toEmail=u=>{u=u.trim().toLowerCase();if(u.includes('@'))return u;return /^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/.test(u)&&u.length>=3&&u.length<=30?u+DOM:null};
 const run=f=>async()=>{try{await f(await fb())}catch(e){toast(ERR[e.code]||'Gagal: '+(e.code||'periksa koneksi internet'))}};
-const sign=fn=>run(async({U,au})=>{await U[fn](au,$('em').value.trim(),$('pw').value);$('pw').value='';toast('Berhasil masuk');startSync()});
+const sign=fn=>run(async({U,au})=>{const email=toEmail($('em').value);
+ if(!email){toast('Username 3–30 karakter: huruf, angka, titik, - atau _, tanpa spasi.');return}
+ await U[fn](au,email,$('pw').value);$('pw').value='';toast('Berhasil masuk');startSync()});
 $('li').onclick=sign('signInWithEmailAndPassword');
 $('rg').onclick=sign('createUserWithEmailAndPassword');
 $('lo').onclick=run(async({U,au})=>{await U.signOut(au);toast('Sudah keluar')});
@@ -820,6 +825,8 @@ window.addEventListener('online',startSync);
 /* kembali ke aplikasi setelah lama ditinggal: ambil perubahan dari HP lain */
 let away=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();if(timer)autoSync()}else if(away&&Date.now()-away>120000)startSync()});
+$('rl').onclick=async()=>{if(waiting())return;if(!navigator.onLine){toast('Sambungkan internet dulu.');return}
+ save();try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()};
 fb().then(startSync).catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
