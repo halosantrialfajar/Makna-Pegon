@@ -59,7 +59,7 @@ textarea{min-height:90px}
 /* panel edit menempel di ATAS layar: keyboard menutupi bagian bawah saja */
 .sh{top:env(safe-area-inset-top,0px);bottom:0;max-height:none;overflow:hidden;padding:0;border:0;border-radius:0;flex-direction:column}
 .so .sh{display:flex}
-#lv{position:static;flex:none;margin:0;border-radius:0;max-height:30vh;border-bottom:2px solid var(--g)}
+#lv{position:static;flex:none;margin:0;border-radius:0;max-height:30vh;border-bottom:2px solid var(--g);touch-action:pan-x pan-y;overscroll-behavior:contain}
 #ed{flex:1;min-height:0;overflow:auto;padding:4px 16px 70vh}
 #kb{flex:none;background:#0f1b2e;border-top:1px solid var(--g);padding:5px 3px calc(5px + env(safe-area-inset-bottom,0px));direction:rtl}
 #kb div{display:flex;gap:3px;margin-bottom:3px}
@@ -81,7 +81,7 @@ textarea{min-height:90px}
 #ttl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar h1{cursor:pointer}#ttl::after{content:' ▾';font-size:13px;color:var(--tm)}
 #pn{cursor:pointer}#pn small{color:var(--gl);text-decoration:underline}
-.ud{font-size:18px;padding:7px 11px}.ud:disabled{opacity:.35}
+.ud svg{display:block;margin:auto}.ud{font-size:18px;padding:7px 11px}.ud:disabled{opacity:.35}
 .ov{position:sticky;left:0;background:#7a2e22;color:#fff;padding:10px;font-size:13px;display:flex;gap:8px;align-items:center;justify-content:space-between}
 #sg:not(:empty)::before{content:'Saran:';font-size:12px;color:var(--tm);align-self:center}
 </style>
@@ -101,7 +101,7 @@ textarea{min-height:90px}
 </head>
 <body>
 <div id="app">
- <div class="bar"><h1 id="ttl"></h1><select id="vm" aria-label="Mode tampilan" style="width:auto;margin-left:auto"><option value="hp">HP</option><option value="ipad">iPad</option><option value="mac">Mac</option></select><button class="btn ud un" aria-label="Urungkan">↶</button><button class="btn ud re" aria-label="Ulangi">↷</button><button class="btn pri" id="pr">PDF</button></div>
+ <div class="bar"><h1 id="ttl"></h1><select id="vm" aria-label="Mode tampilan" style="width:auto;margin-left:auto"><option value="hp">HP</option><option value="ipad">iPad</option><option value="mac">Mac</option></select><button class="btn ud un" aria-label="Urungkan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></svg></button><button class="btn ud re" aria-label="Ulangi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleX(-1)" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></svg></button><button class="btn pri" id="pr">PDF</button></div>
  <main>
   <section id="t4">
    <div class="card"><label>Project baru (nama kitab)</label><div class="row"><input id="pjn" placeholder="Contoh: Taqrib"><button class="btn pri fix" id="pja">Buat</button></div></div>
@@ -150,7 +150,7 @@ textarea{min-height:90px}
  <div class="sh" id="sh">
   <div id="lv"></div>
   <div id="ed">
-  <div class="row"><b>Edit kata</b><button class="btn fix ud un" aria-label="Urungkan">↶</button><button class="btn fix ud re" aria-label="Ulangi">↷</button><button class="btn fix" id="cl">Tutup</button></div>
+  <div class="row"><b>Edit kata</b><button class="btn fix ud un" aria-label="Urungkan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></svg></button><button class="btn fix ud re" aria-label="Ulangi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleX(-1)" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></svg></button><button class="btn fix" id="cl">Tutup</button></div>
   <label>Kata Arab</label><input inputmode="none" id="sa" class="ar" dir="rtl">
   <label>Rumus (pojok kanan atas kata)</label><input inputmode="none" id="sr" class="ar" dir="rtl"><div class="chips" id="rc"></div>
   <label>Makna pegon (di bawah kata)</label><input inputmode="none" id="sm" class="ar" dir="rtl"><div class="chips" id="sg"></div><div class="chips" id="pc"></div>
@@ -293,19 +293,21 @@ function paperHTML(p,idx,sl){
  const s=S.set,th=s.ang*Math.PI/180,c=Math.cos(th),n=Math.sin(th),LW=(PAP[s.paper][0]-20)*96/25.4;
  /* makna dibaca kanan ke kiri; bila mencapai batas kedalaman, lanjut ke deretan miring baru di sebelah kirinya */
  const place=(text,L)=>{
-  const words=text.split(/[\s\/]+/).filter(Boolean),pv=L.p,D=s.kd||40;
+  /* ↵ = pindah paksa ke deretan baru */
+  const words=text.replace(/↵/g,' ↵ ').split(/[\s\/]+/).filter(Boolean),pv=L.p,D=s.kd||40;
   const build=f=>{
    const mh=s.ms*f*1.25,max=n>0?Math.max(30,(D-mh*c)/n):150;
    const step=len=>n>0?Math.min(len*c+mh*n+4,mh/n):len*c+4;
    const rows=[];let cur='';
-   words.forEach(w=>{const nx=cur?cur+' '+w:w;
+   words.forEach(w=>{if(w==='↵'){if(cur)rows.push(cur);cur='';return}
+    const nx=cur?cur+' '+w:w;
     if(cur&&tw(nx,'fm',s.ms)*f>max){rows.push(cur);cur=w}else cur=nx});
    if(cur)rows.push(cur);
    let x=pv?Math.max(L.a,pv.x+pv.step):L.a,end=0,last;
    const parts=rows.map(t=>{const len=tw(t,'fm',s.ms)*f;
     if(last!=null)x+=step(last);
     last=len;end=Math.max(end,x+len*c);return {t,x,len}});
-   return {f,parts,x,step:step(last),over:end>LW+.5,
+   return {f,parts,x,step:step(last||0),over:end>LW+.5,
     drop:Math.ceil(Math.max(0,...parts.map(p=>p.len*n+mh*c)))};
   };
   let f=1,m=build(f);
@@ -345,13 +347,17 @@ function fit(){const sc=$('sc');if(!sc)return;const px=PAP[S.set.paper][0]*96/25
 function fixM(){}
 function buildPA(){const pa=$('pa');pa.innerHTML=S.pages.map((p,i)=>paperHTML(p,i,null)).join('');fixM(pa)}
 let _pt;
-/* baris yang sedang diedit, selalu tampil di atas panel */
+/* seluruh isi halaman di atas panel: bisa digeser, kata yang diedit otomatis di tengah */
 function liveView(){
- const lv=$('lv'),el=sel&&$('sc').querySelector('.wa.sel');if(!el){lv.innerHTML='';return}
- const LW=(PAP[S.set.paper][0]-20)*96/25.4;
- lv.innerHTML=`<div style="box-sizing:content-box;width:${LW}px;padding:0 16px">${el.parentElement.outerHTML}</div>`;
- const w=lv.querySelector('.wa.sel'),a=w.getBoundingClientRect(),b=lv.getBoundingClientRect();
+ const lv=$('lv'),el=sel&&$('sc').querySelector('.wa.sel');if(!el){lv.innerHTML='';lv._at='';return}
+ const LW=(PAP[S.set.paper][0]-20)*96/25.4,at=S.pi+','+sel.b+','+sel.w,x=lv.scrollLeft,y=lv.scrollTop;
+ lv.innerHTML=`<div style="box-sizing:content-box;width:${LW}px;padding:0 16px">${[...el.closest('.paper').querySelectorAll('.blk')].map(n=>n.outerHTML).join('')}</div>`;
+ /* sedang mengetik di kata yang sama: posisi geseran dipertahankan */
+ if(lv._at===at){lv.scrollLeft=x;lv.scrollTop=y;return}
+ lv._at=at;
+ const w=lv.querySelector('.wa.sel'),a=w.getBoundingClientRect(),l=w.parentElement.getBoundingClientRect(),b=lv.getBoundingClientRect();
  lv.scrollLeft+=a.left+a.width/2-(b.left+b.width/2);
+ lv.scrollTop+=l.top-b.top-6;
 }
 function placeSheet(){const v=window.visualViewport;$('sh').style.top=v&&v.offsetTop>0?v.offsetTop+'px':''}
 if(window.visualViewport){visualViewport.addEventListener('resize',placeSheet);visualViewport.addEventListener('scroll',placeSheet)}
@@ -362,14 +368,15 @@ const toTop=el=>{const ed=$('ed');ed.scrollTop+=el.getBoundingClientRect().top-e
 let tg=$('sm');
 const ROWS=['ض ص ث ق ف غ ع ه خ ح ج','ش س ي ب ل ا ت ن م ك ط','ئ ء ؤ ر ى ة و ز ظ ذ د','ڤ ڠ چ ݢ ڽ ۑ ۏ أ إ ٢','\u0653 \u064E \u0650 \u064F \u0652 \u0651 \u064B \u064D \u064C'];
 $('kb').innerHTML=ROWS.map(r=>'<div class="l">'+r.split(' ').map(k=>`<button data-k="${k}">${/[\u064B-\u0653]/.test(k)?'ـ'+k:k}</button>`).join('')+'</div>').join('')
- +'<div><button class="w l" data-k="del">⌫ hapus</button><button class="w l" data-k=" ">spasi</button><button class="w" data-k="hp" id="hpb">Keyboard HP</button></div>';
+ +'<div><button class="w l" data-k="del">⌫ hapus</button><button class="w l" data-k=" ">spasi</button><button class="w l" data-k="enter">↵ Enter</button><button class="w" data-k="hp" id="hpb">Keyboard HP</button></div>';
 $('kb').addEventListener('mousedown',e=>e.preventDefault());
 $('kb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
  if(k==='hp'){const on=$('sh').classList.toggle('hp');['sa','sr','sm'].forEach(i=>$(i).inputMode=on?'text':'none');$('hpb').textContent=on?'Keyboard pegon':'Keyboard HP';tg.blur();return}
+ if(k==='enter'&&tg.id!=='sm'){$('sm').focus();return}
  const el=tg,n=el.value.length;let a=el.selectionStart??n,z=el.selectionEnd??n;
  if(document.activeElement!==el)el.focus({preventScroll:false});
  el.setSelectionRange(a,z);
- if(k==='del'){if(a===z&&a>0)a--;el.setRangeText('',a,z,'end')}else el.setRangeText(k,a,z,'end');
+ if(k==='del'){if(a===z&&a>0)a--;el.setRangeText('',a,z,'end')}else el.setRangeText(k==='enter'?'↵':k,a,z,'end');
  el.dispatchEvent(new Event('input'));
 });
 ['sa','sr','sm'].forEach(id=>$(id).addEventListener('focus',e=>tg=e.target));
