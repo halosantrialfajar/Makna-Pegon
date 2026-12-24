@@ -394,6 +394,7 @@ function paperHTML(p,idx,sl){
  };
  const gap=s.mc||8,rh=Math.ceil(Math.max(s.rs+3,...p.b.flat().filter(w=>w.r).map(w=>rumusPos(w).need))),mh=s.ms*1.25,top=rh+s.as*1.55-2,D=s.kd||40;
  const bl=p.b.map((b,i)=>{
+  if(!b.length)return `<div class="blk"><div class="ln" style="height:${Math.ceil(top+D+2+(s.lg||0))}px"><i data-b="${i}" data-w="0"></i></div></div>`;
   const lines=[];let L=null;
   const nl=()=>{L={a:0,p:null,it:[],drop:D};lines.push(L)};
   b.forEach((w,j)=>{
@@ -554,6 +555,36 @@ function overflow(p,i){
  }
  box.remove();return res;
 }
+/* alir otomatis antar halaman seperti Word. hb = halaman sengaja dimulai baru; c = sambungan paragraf halaman sebelumnya */
+function joinPar(a,par){if(par[0]&&par[0].c&&a.length){delete par[0].c;a[a.length-1].push(...par)}else a.push(par)}
+function flowPages(){
+ const spare=[];
+ for(let i=0;i<S.pages.length&&i<500;i++){
+  const p=S.pages[i];let q;
+  /* tarik dari halaman berikutnya selama masih muat; halaman berterjemah tidak diubah isinya dari bawah */
+  while((q=S.pages[i+1])&&!q.hb&&!q.t&&!p.t&&!overflow(p,i)){
+   if(q.b.length)joinPar(p.b,q.b.shift());
+   if(!q.b.length)spare.push(...S.pages.splice(i+1,1));
+  }
+  const o=overflow(p,i);if(!o||!o.cut)continue;
+  const {b,w}=o.cut,rest=p.b.splice(b);
+  if(w){const al=rest[0][0].al;p.b.push(rest[0].slice(0,w));rest[0]=rest[0].slice(w);rest[0][0]={...rest[0][0],c:1,...(al?{al}:{})}}
+  q=S.pages[i+1];
+  if(!q||q.hb||q.t){q={id:spare.length?spare.shift().id:newId(),b:[],t:''};S.pages.splice(i+1,0,q)}
+  const tail=q.b;q.b=rest;tail.forEach(x=>joinPar(q.b,x));
+ }
+}
+let _rf;
+function autoFlow(){
+ const f=document.activeElement;
+ if(sel||hdE||DRAFT.has(cur())||(f&&/^(INPUT|TEXTAREA)$/.test(f.tagName))){clearTimeout(_rf);_rf=setTimeout(autoFlow,1500);return}
+ const before=JSON.stringify(S.pages),id=cur().id;
+ flowPages();
+ if(JSON.stringify(S.pages)===before)return;
+ const at=S.pages.findIndex(p=>p.id===id);S.pi=at<0?Math.min(S.pi,S.pages.length-1):at;
+ if(H)H.last=JSON.stringify(S.pages); /* bagian dari aksi sebelumnya, bukan langkah urung tersendiri */
+ save();render();
+}
 /* pindahkan kata yang tidak muat ke halaman baru sesudahnya */
 function splitPage(){
  let i=S.pi,o,moved=0;
@@ -582,7 +613,7 @@ function nextEmpty(){
  if(o.i!==S.pi){S.pi=o.i;sel=null;save();render()}
  openSh(o.j,o.k);$('sm').focus();
 }
-function drawPaper(){$('pv').innerHTML='<div id="sc">'+paperHTML(cur(),S.pi,sel)+'</div>';markAu();markHd();fixM($('sc'));fit();liveView();livePage();syncNt();warnFull();progress();clearTimeout(_pt);_pt=setTimeout(buildPA,500)}
+function drawPaper(){$('pv').innerHTML='<div id="sc">'+paperHTML(cur(),S.pi,sel)+'</div>';markAu();markHd();fixM($('sc'));fit();liveView();livePage();syncNt();warnFull();progress();clearTimeout(_pt);_pt=setTimeout(buildPA,500);clearTimeout(_rf);_rf=setTimeout(()=>document.fonts.ready.then(autoFlow),700)}
 /* pratinjau langsung di tab Atur */
 function livePage(){const v=$('pvs');if(!v.clientWidth)return;const y=v.scrollTop;v.innerHTML=paperHTML(cur(),S.pi,null);v.firstElementChild.style.zoom=v.clientWidth/(PAP[S.set.paper][0]*96/25.4);v.scrollTop=y}
 function render(){
@@ -720,11 +751,11 @@ $('nt').oninput=e=>DRAFT.set(cur(),e.target.value);
 /* terapkan isi kotak; kata yang tidak berubah membawa rumus dan maknanya (LCS tanpa harakat) */
 function applyText(p,text){
  const bare=a=>a.replace(/[\u064B-\u065F\u0670\u0640]/g,'')||a,keep=new Map(p.b.map(b=>[parText(b),b]));
- const old=p.b.flat(),lines=text.split('\n').map(l=>l.trim().replace(/\s+/g,' ')).filter(Boolean),nw=lines.flatMap(l=>l.split(' '));
+ const old=p.b.flat(),lines=text?text.split('\n').map(l=>l.trim().replace(/\s+/g,' ')):[],nw=lines.flatMap(l=>l?l.split(' '):[]);
  const n=old.length,m=nw.length,L=Array.from({length:n+1},()=>new Uint16Array(m+1));
  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=bare(old[i].a)===bare(nw[j])?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
  const hit=[];for(let i=0,j=0;i<n&&j<m;){if(bare(old[i].a)===bare(nw[j])){hit[j]=old[i];i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
- let k=0;p.b=lines.map(l=>{const ws=l.split(' '),same=keep.get(l),start=k;k+=ws.length;return same?same.map(w=>({...w})):ws.map((a,x)=>hit[start+x]?{...hit[start+x],a}:{a,r:'',m:''})});
+ let k=0;p.b=lines.map(l=>{const ws=l?l.split(' '):[],same=keep.get(l),start=k;k+=ws.length;return same?same.map(w=>({...w})):ws.map((a,x)=>hit[start+x]?{...hit[start+x],a}:{a,r:'',m:''})});
 }
 $('add').onclick=()=>{const p=cur();applyText(p,$('nt').value);DRAFT.delete(p);sel=null;save();drawPaper();toast('Teks disimpan')};
 $('db2').onclick=()=>setNt('');
@@ -733,7 +764,7 @@ $('ps2').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t
 $('tr').oninput=e=>{cur().t=e.target.value;save('tr'+S.pi);drawPaper()};
 $('pp').onclick=()=>{if(S.pi>0){S.pi--;save();render()}};
 $('np').onclick=()=>{if(S.pi<S.pages.length-1){S.pi++;save();render()}};
-$('ap').onclick=()=>{S.pages.splice(S.pi+1,0,{id:newId(),b:[],t:''});S.pi++;save();render()};
+$('ap').onclick=()=>{S.pages.splice(S.pi+1,0,{id:newId(),b:[],t:'',hb:1});S.pi++;save();render()};
 $('dp').onclick=function(){if(S.pages.length<2){toast('Minimal satu halaman');return}
  arm(this,()=>{S.pages.splice(S.pi,1);S.pi=Math.max(0,S.pi-1);save();render()})};
 $('zm').onclick=()=>{S.set.zoom=Math.max(.6,+(S.set.zoom-.2).toFixed(1));save();fit()};
@@ -1097,9 +1128,9 @@ $('nt').addEventListener('focus',()=>{lvBox.style.display='block';$('nt').style.
 $('nt').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('nt')){lvBox.style.display='none';$('nt').style.height=''}},300));
 /* pindah satu paragraf antara halaman ini dan berikutnya, makna ikut */
 $('pull').onclick=()=>{const p=cur(),q=S.pages[S.pi+1];if(!q||!q.b.length){toast('Tidak ada teks di halaman berikutnya');return}
- p.b.push(q.b.shift());DRAFT.delete(p);DRAFT.delete(q);if(!q.b.length&&!q.t)S.pages.splice(S.pi+1,1);sel=null;save();drawPaper()};
+ delete q.hb;joinPar(p.b,q.b.shift());DRAFT.delete(p);DRAFT.delete(q);if(!q.b.length&&!q.t)S.pages.splice(S.pi+1,1);sel=null;save();drawPaper()};
 $('push').onclick=()=>{const p=cur();if(!p.b.length)return;let q=S.pages[S.pi+1];if(!q){q={id:newId(),b:[],t:''};S.pages.push(q)}
- q.b.unshift(p.b.pop());DRAFT.delete(p);DRAFT.delete(q);sel=null;save();drawPaper()};
+ q.b.unshift(p.b.pop());q.hb=1;DRAFT.delete(p);DRAFT.delete(q);sel=null;save();drawPaper()};
 /* menu Halaman ringkas: dua panel yang dibuka bergantian */
 {const hint=$('pull').closest('.row').previousElementSibling,rest=[];for(let e=hint.nextElementSibling;e;e=e.nextElementSibling)rest.push(e);
  const bar=document.createElement('div');bar.className='row';bar.id='pnl';hint.after(bar);
@@ -1131,18 +1162,22 @@ function aiMark(){const k=aiKey();$('akv').placeholder=k?'✓ Kunci tersimpan �
 aiMark();
 $('aks').onclick=()=>{if(!$('akv').value.trim()&&aiKey()){toast('Kunci sudah tersimpan');return}try{localStorage.setItem('mp_ai',$('akv').value.trim());$('akv').value='';aiMark();$('akr').open=false;toast(aiKey()?'Kunci disimpan di HP ini':'Kunci dihapus')}catch(e){toast('Kunci tidak bisa disimpan')}};
 let aiSel=null;
-$('aih').addEventListener('pointerdown',()=>{const t=$('nt'),a=t.selectionStart,s=t.value.slice(a,t.selectionEnd);aiSel=s.trim()?{a:a+s.length-s.trimStart().length,s:s.trim()}:null});
+let aiLast=null;
+const aiTrack=()=>{const t=$('nt');if(document.activeElement!==t)return;const a=t.selectionStart,s=t.value.slice(a,t.selectionEnd);aiLast=s.trim()?{a:a+s.length-s.trimStart().length,s:s.trim()}:null};
+['selectionchange'].forEach(n=>document.addEventListener(n,aiTrack));['select','keyup','input'].forEach(n=>$('nt').addEventListener(n,aiTrack));
+$('aih').addEventListener('pointerdown',()=>{aiSel=aiLast});
 $('aih').onclick=async function(){
  const all=$('nt').value,p=cur(),key=aiKey(),pick=aiSel;aiSel=null;
  let a=0,src=all;
  if(pick){a=all.slice(pick.a,pick.a+pick.s.length)===pick.s?pick.a:all.indexOf(pick.s);if(a<0){toast('Blok ulang teksnya');return}src=pick.s}
  if(!src.trim()){toast('Kotak teks masih kosong');return}
  if(!key){$('akr').open=true;$('akv').focus();toast('Isi kunci API Gemini dulu');return}
- const body=JSON.stringify({systemInstruction:{parts:[{text:'Tambahkan harakat (tasykil) lengkap dan benar menurut nahwu dan sharaf pada teks Arab kitab fikih berikut. Jangan mengubah, menambah, atau menghapus huruf, kata, tanda baca, spasi, atau baris. Pertahankan harakat yang sudah ada. Balas dengan teksnya saja.'}]},contents:[{parts:[{text:src}]}],generationConfig:{thinkingConfig:{thinkingLevel:'low'}}});
+ const body=JSON.stringify({systemInstruction:{parts:[{text:'Tambahkan harakat (tasykil) lengkap dan benar menurut nahwu dan sharaf pada teks Arab kitab fikih berikut. Jangan mengubah, menambah, atau menghapus huruf, kata, tanda baca, spasi, atau baris. Pertahankan harakat yang sudah ada. Balas dengan teksnya saja.'}]},contents:[{parts:[{text:pick?`Konteks (jangan ditulis ulang): ${all.slice(all.lastIndexOf('\n',a)+1).split('\n')[0]}\nBalas HANYA bagian berikut dengan harakat:\n${src}`:src}]}],generationConfig:{thinkingConfig:{thinkingLevel:'low'}}});
  this.disabled=true;this.textContent='Memproses…';
- let sec=0;const tick=setInterval(()=>this.textContent=`Memproses… ${++sec} dtk`,1000),stop=new AbortController(),limit=setTimeout(()=>stop.abort(),60000);
+ let sec=0,what='';const tick=setInterval(()=>this.textContent=`Memproses ${what}… ${++sec} dtk`,1000),stop=new AbortController(),limit=setTimeout(()=>stop.abort(),60000);
  try{let r;
-  for(const m of ['gemini-3.8-flash','gemini-3.5-flash-lite']){r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body,signal:stop.signal});if(r.ok||![404,429,500,503].includes(r.status))break}
+  const n=src.trim().split(/\s+/).length,ms=['gemini-3.8-flash','gemini-3.5-flash-lite'];if(n<=15)ms.reverse();what=pick?n+' kata':'semua teks';
+  for(const m of ms){r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body,signal:stop.signal});if(r.ok||![404,429,500,503].includes(r.status))break}
   if(!r.ok){toast(r.status===429?'Jatah gratis habis, coba lagi nanti':[400,401,403].includes(r.status)?'Kunci API ditolak':'AI gagal ('+r.status+')');return}
   const out=((await r.json()).candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('').replace(/```\w*/g,'').trim().split('\n').filter(l=>l.trim());
   if(cur()!==p||$('nt').value!==all){toast('Teks sudah berubah, ulangi lagi');return}
