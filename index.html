@@ -574,12 +574,14 @@ function flowPages(){
   const tail=q.b;q.b=rest;tail.forEach(x=>joinPar(q.b,x));
  }
 }
-let _rf;
+let _rf,_fk;
+const flowKey=()=>JSON.stringify([S.pages,{...S.set,zoom:0},S.foot,S.title,S.hl,document.fonts.size]);
 function autoFlow(){
  const f=document.activeElement;
  if(sel||hdE||DRAFT.has(cur())||(f&&/^(INPUT|TEXTAREA)$/.test(f.tagName))){clearTimeout(_rf);_rf=setTimeout(autoFlow,1500);return}
+ if(flowKey()===_fk)return;
  const before=JSON.stringify(S.pages),id=cur().id;
- flowPages();
+ flowPages();_fk=flowKey();
  if(JSON.stringify(S.pages)===before)return;
  const at=S.pages.findIndex(p=>p.id===id);S.pi=at<0?Math.min(S.pi,S.pages.length-1):at;
  if(H)H.last=JSON.stringify(S.pages); /* bagian dari aksi sebelumnya, bukan langkah urung tersendiri */
@@ -613,7 +615,7 @@ function nextEmpty(){
  if(o.i!==S.pi){S.pi=o.i;sel=null;save();render()}
  openSh(o.j,o.k);$('sm').focus();
 }
-function drawPaper(){$('pv').innerHTML='<div id="sc">'+paperHTML(cur(),S.pi,sel)+'</div>';markAu();markHd();fixM($('sc'));fit();liveView();livePage();syncNt();warnFull();progress();clearTimeout(_pt);_pt=setTimeout(buildPA,500);clearTimeout(_rf);_rf=setTimeout(()=>document.fonts.ready.then(autoFlow),700)}
+function drawPaper(){$('pv').innerHTML='<div id="sc">'+paperHTML(cur(),S.pi,sel)+'</div>';markAu();markHd();fixM($('sc'));fit();liveView();livePage();syncNt();warnFull();progress();clearTimeout(_rf);_rf=setTimeout(()=>document.fonts.ready.then(autoFlow),700)}
 /* pratinjau langsung di tab Atur */
 function livePage(){const v=$('pvs');if(!v.clientWidth)return;const y=v.scrollTop;v.innerHTML=paperHTML(cur(),S.pi,null);v.firstElementChild.style.zoom=v.clientWidth/(PAP[S.set.paper][0]*96/25.4);v.scrollTop=y}
 function render(){
@@ -1110,45 +1112,55 @@ let pbOn=false;
 $('pbb').onclick=function(){pbOn=!pbOn;this.classList.toggle('pri',pbOn);this.textContent=pbOn?'Selesai atur per baris':'Atur rata per baris';if(pbOn){toast('Ketuk tulisan di baris yang mau diubah');$('pv').scrollIntoView({block:'start'})}};
 $('pv').addEventListener('click',e=>{if(!pbOn||hdE)return;e.stopPropagation();const o=e.target.closest('[data-b]');if(!o)return;const w=cur().b[o.dataset.b][0];w.al={r:'c',c:'l',l:'r'}[w.al||S.set.al||'r']||'r';save();drawPaper()},true);
 /* geser halaman seperti mushaf: lembar ikut jari dan melipat; usap ke kanan = berikutnya, ke kiri = sebelumnya */
-{const pv=$('pv');let t=null,busy=false;
+{const pv=$('pv');let t=null,busy=false,dog;
  const layer=(html,z)=>{const d=document.createElement('div');d.style.cssText=`position:absolute;left:${pv.offsetLeft}px;top:${pv.offsetTop}px;width:${pv.offsetWidth}px;height:${pv.offsetHeight}px;overflow:hidden;pointer-events:none;border-radius:10px;background:var(--kp,#fff);z-index:${z}`;d.innerHTML=html;return d};
- const page=(i,z)=>layer(`<div style="zoom:${$('sc').style.zoom||1}">${paperHTML(S.pages[i],i,null)}</div>`,z);
+ const page=(i,z)=>layer(`<div><div style="zoom:${$('sc').style.zoom||1}">${paperHTML(S.pages[i],i,null)}</div></div>`,z);
  function begin(dir){
   const j=S.pi+dir;
   if(j<0||j>=S.pages.length){toast(dir>0?'Ini halaman terakhir':'Ini halaman pertama');return null}
   pv.parentNode.style.position='relative'; /* sebelum mengukur posisi lembar */
   /* atas = halaman yang lebih awal (dibalik), bawah = sesudahnya */
-  const under=page(Math.max(S.pi,j),1),top=page(Math.min(S.pi,j),2),flap=layer('',3),shade=layer('',2);
-  flap.style.borderRadius='0';shade.style.background='none';
-  pv.parentNode.append(under,shade,top,flap);
-  return {j,dir,W:pv.offsetWidth,f:dir>0?0:pv.offsetWidth,els:[under,shade,top,flap]};
+  const under=page(Math.max(S.pi,j),1),top=page(Math.min(S.pi,j),3),shade=layer('',2),flap=layer('',4),W=pv.offsetWidth,B=W/2;
+  top.firstChild.style.willChange=top.style.willChange='transform';shade.style.background=flap.style.background='none';
+  shade.innerHTML='<div style="position:absolute;top:0;bottom:0;left:-46px;width:46px;will-change:transform;background:linear-gradient(90deg,transparent,rgba(0,0,0,.3))"></div>';
+  flap.style.overflow='visible';flap.style.width=B+'px';flap.style.borderRadius='0';
+  flap.innerHTML='<div style="height:100%;transform-origin:0 50%;will-change:transform;border-radius:0 24px 40px 0;box-shadow:10px 0 22px rgba(0,0,0,.28);background:linear-gradient(90deg,#b9b3a6,#fffdf7 22%,#f3efe4 62%,#d8d2c4)"></div>';
+  /* bingkai diam agar lembar yang digeser tidak keluar dari kertas */
+  const frame=layer('',3);frame.style.background='none';top.style.left=top.style.top='0';frame.append(top);
+  pv.parentNode.append(under,shade,frame,flap);
+  return {j,dir,W,B,f:dir>0?0:pv.offsetWidth,els:[under,shade,frame,flap]};
  }
  /* f = posisi lipatan dari kiri (0 = belum dibalik, W = sudah terbalik) */
  function draw(o,f){
-  o.f=f=Math.max(0,Math.min(o.W,f));const[,shade,top,flap]=o.els,w=Math.min(f,o.W-f)*.8+Math.min(f,o.W-f,18)*.2,H=pv.offsetHeight,r=Math.min(w,H*.06);
-  top.style.clipPath=`inset(0 0 0 ${f}px)`;
-  Object.assign(flap.style,{left:pv.offsetLeft+f+'px',width:w+'px',borderRadius:`0 ${r}px ${r*1.6}px 0`,
-   background:'linear-gradient(90deg,#b9b3a6 0,#fffdf7 22%,#f3efe4 62%,#d8d2c4 100%)',boxShadow:w>1?'10px 0 22px rgba(0,0,0,.28)':'none'});
-  Object.assign(shade.style,{clipPath:`inset(0 ${Math.max(0,o.W-f)}px 0 0)`,background:`linear-gradient(90deg,transparent ${Math.max(0,f-46)}px,rgba(0,0,0,.3) ${f}px)`,zIndex:2});
+  o.f=f=Math.max(0,Math.min(o.W,f));const[,shade,frame,flap]=o.els,top=frame.firstChild,w=Math.min(f,o.W-f)*.8+Math.min(f,o.W-f,18)*.2,x=`translate3d(${f}px,0,0)`;
+  top.style.transform=x;top.firstChild.style.transform=`translate3d(${-f}px,0,0)`;
+  shade.firstChild.style.transform=x;flap.style.transform=x;
+  flap.firstChild.style.transform=`scaleX(${w/o.B})`;flap.firstChild.style.opacity=w>1?1:0;
  }
  function settle(o,commit){
   busy=true;const from=o.f,to=(o.dir>0)===commit?o.W:0,dur=120+320*Math.abs(to-from)/o.W,t0=performance.now();
-  const done=()=>{if(commit){S.pi=o.j;save();render()}o.els.forEach(e=>e.remove());busy=false};
-  const step=now=>{const k=Math.min(1,(now-t0)/dur);draw(o,from+(to-from)*(1-Math.pow(1-k,3)));k<1?requestAnimationFrame(step):done()};
+  let over=false;
+  const done=()=>{if(over)return;over=true;if(commit){S.pi=o.j;save();render()}o.els.forEach(e=>e.remove());busy=false};
+  setTimeout(done,dur+300);
+  const step=now=>{if(over)return;const k=Math.min(1,(now-t0)/dur);draw(o,from+(to-from)*(1-Math.pow(1-k,3)));k<1?requestAnimationFrame(step):done()};
   requestAnimationFrame(step);
  }
  const wide=()=>S.set.zoom>1.01;
+ /* lepas geseran yang tanda angkat jarinya hilang */
+ const drop=()=>{clearTimeout(dog);const o=t&&t.o;t=null;if(o)settle(o,false)};
+ document.addEventListener('visibilitychange',drop);
  pv.style.touchAction='pan-y pinch-zoom';
- pv.addEventListener('touchstart',e=>{if(e.touches.length>1){if(t&&t.o)settle(t.o,false);t=null;return}
+ pv.addEventListener('touchstart',e=>{drop();if(e.touches.length>1)return;
+  const el=e.target;el.addEventListener('touchmove',move,{passive:false});el.addEventListener('touchend',up,{passive:false});el.addEventListener('touchcancel',up);
   pv.style.touchAction=wide()?'auto':'pan-y pinch-zoom';
   t=!busy&&!hdE&&!wide()?{x:e.touches[0].clientX,y:e.touches[0].clientY,o:null,v:0,lx:e.touches[0].clientX,lt:e.timeStamp}:null},{passive:true});
- pv.addEventListener('touchmove',e=>{if(!t)return;const c=e.touches[0],x=c.clientX-t.x,y=c.clientY-t.y;
+ const move=e=>{if(!t)return;const c=e.touches[0],x=c.clientX-t.x,y=c.clientY-t.y;
   if(!t.o){if(Math.hypot(x,y)<10)return;if(Math.abs(x)<Math.abs(y)*1.3){t=null;return}t.o=begin(x>0?1:-1);if(!t.o){t=null;return}}
   e.preventDefault();t.v=(c.clientX-t.lx)/Math.max(1,e.timeStamp-t.lt);t.lx=c.clientX;t.lt=e.timeStamp;
-  draw(t.o,t.o.dir>0?x:t.o.W+x)},{passive:false});
- const up=e=>{if(!t||!t.o){t=null;return}const o=t.o,part=o.dir>0?o.f/o.W:1-o.f/o.W,v=t.v*o.dir;t=null;
+  draw(t.o,t.o.dir>0?x:t.o.W+x);clearTimeout(dog);dog=setTimeout(drop,4000)};
+ const up=e=>{clearTimeout(dog);const el=e.currentTarget;el.removeEventListener('touchmove',move);el.removeEventListener('touchend',up);el.removeEventListener('touchcancel',up);
+  if(!t||!t.o){t=null;return}const o=t.o,part=o.dir>0?o.f/o.W:1-o.f/o.W,v=t.v*o.dir;t=null;
   if(e.cancelable)e.preventDefault();settle(o,e.type==='touchend'&&v>-.2&&(part>.35||v>.4))};
- pv.addEventListener('touchend',up,{passive:false});pv.addEventListener('touchcancel',up);
 }
 /* teks utama langsung dipakai begitu selesai mengetik */
 $('nt').addEventListener('change',()=>{if($('nt').value.trim())$('add').click()});
