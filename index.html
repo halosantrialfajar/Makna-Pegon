@@ -59,16 +59,16 @@ textarea{min-height:90px}
 /* panel edit menempel di ATAS layar: keyboard menutupi bagian bawah saja */
 .sh{top:env(safe-area-inset-top,0px);bottom:0;max-height:none;overflow:hidden;padding:0;border:0;border-radius:0;flex-direction:column}
 .so .sh{display:flex}
-#lv{position:static;flex:none;margin:0;border-radius:0;max-height:30vh;border-bottom:2px solid var(--g);touch-action:pan-x pan-y;overscroll-behavior:contain}
-#ed{flex:1;min-height:0;overflow:auto;padding:4px 16px 70vh}
+#lv{position:static;flex:0 1 auto;min-height:70px;margin:0;border-radius:0;max-height:30vh;border-bottom:2px solid var(--g);touch-action:pan-x pan-y;overscroll-behavior:contain}
+#ed{flex:1 1 0;min-height:0;overflow:auto;padding:4px 16px 0}
+#ed::after{content:'';display:block;height:40vh}
 #kb{flex:none;background:#0f1b2e;border-top:1px solid var(--g);padding:5px 3px calc(5px + env(safe-area-inset-bottom,0px));direction:rtl}
 #kb div{display:flex;gap:3px;margin-bottom:3px}
-#kb button{flex:1;min-width:0;height:36px;padding:0;border:0;border-radius:6px;background:#2b3a58;color:var(--t);font:20px 'Noto Naskh Arabic',serif;touch-action:manipulation}
+#kb button{flex:1;min-width:0;height:clamp(28px,4.8vh,36px);padding:0;border:0;border-radius:6px;background:#2b3a58;color:var(--t);font:20px 'Noto Naskh Arabic',serif;touch-action:manipulation}
 #kb button.w{flex:3;font:14px -apple-system,sans-serif}
 #kb div.l{direction:ltr}
 .hp #kb .l{display:none}
 #pc{display:none}.hp #pc{display:flex}
-#ed{padding-bottom:40vh}
 #ts{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top,0px));background:var(--g);padding:10px 14px;border-radius:12px;font-size:14px;display:none;z-index:30}
 #pa{position:absolute;left:-99999px;top:0;visibility:hidden}
 @media print{
