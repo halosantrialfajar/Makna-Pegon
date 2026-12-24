@@ -1162,6 +1162,26 @@ $('pv').addEventListener('click',e=>{if(!pbOn||hdE)return;e.stopPropagation();co
   if(!t||!t.o){t=null;return}const o=t.o,part=o.dir>0?o.f/o.W:1-o.f/o.W,v=t.v*o.dir;t=null;
   if(e.cancelable)e.preventDefault();settle(o,e.type==='touchend'&&v>-.2&&(part>.35||v>.4))};
 }
+/* harakat instan tanpa internet: dipelajari dari semua kata berharakat di semua project, ditambah kamus kata tugas */
+{const HR=/[\u064B-\u065F\u0670]/g,PUN=/^([()\[\]«»]*)(.*?)([.,،؛:؟!()\[\]«»]*)$/,key=a=>a.replace(HR,'').replace(/\u0640/g,'');
+ const DASAR='مِنْ مَنْ إِلَى عَلَى فِيْ عَنْ أَنْ إِنْ أَنَّ إِنَّ لَا لَمْ لَنْ ثُمَّ أَوْ أَمْ قَدْ بَلْ هُوَ هِيَ هَذَا هَذِهِ ذَلِكَ الَّذِيْ الَّتِيْ مَعَ كُلُّ بَعْدَ قَبْلَ عِنْدَ بِسْمِ الرَّحْمَنِ الرَّحِيْمِ رَبِّ الْعَالَمِيْنَ الْحَمْدُ لِلَّهِ فَصْلٌ'.split(' ');
+ const box=document.createElement('div');box.className='row';box.style.flexWrap='wrap';
+ box.innerHTML='<button class="btn pri" id="hk">⚡ Harakat otomatis</button>';$('sa').after(box);
+ const forms=k=>{const m=new Map(),add=(a,n)=>{const f=a.match(PUN)[2],h=(f.match(HR)||[]).length;if(h&&key(f)===k)m.set(f,(m.get(f)||0)+n*h)};
+  DASAR.forEach(a=>add(a,.5));
+  [...IX.items.filter(p=>p.id!==IX.active).map(p=>load(p.id)),S].forEach(d=>((d&&d.pages)||[]).forEach(p=>p.b.forEach(b=>b.forEach(w=>add(w.a,1)))));
+  return [...m].sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,4)};
+ box.addEventListener('pointerdown',e=>e.preventDefault());
+ box.addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn||!sel)return;
+  const [,a,core,z]=word().a.match(PUN),put=f=>{$('sa').value=a+f+z;upd('a',a+f+z)};
+  if(btn.dataset.f){put(btn.dataset.f);return}
+  const list=forms(key(core));box.querySelectorAll('[data-f]').forEach(x=>x.remove());
+  if(!list.length){toast('Kata ini belum dikenal. Isi harakatnya sekali, berikutnya otomatis.');return}
+  put(list[0]);
+  if(list.length>1)list.forEach(f=>{const c=document.createElement('button');c.className='chip';c.dir='rtl';c.dataset.f=f;c.textContent=f;box.append(c)})});
+ /* pilihan lama dibuang saat pindah kata */
+ const o=openSh;openSh=(b,w)=>{box.querySelectorAll('[data-f]').forEach(x=>x.remove());o(b,w)};
+}
 /* teks utama langsung dipakai begitu selesai mengetik */
 $('nt').addEventListener('change',()=>{if($('nt').value.trim())$('add').click()});
 /* pratinjau langsung di atas kotak ketik */
