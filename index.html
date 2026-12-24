@@ -41,7 +41,7 @@ textarea{min-height:90px}
 #pvs .paper{min-height:0;pointer-events:none}
 .pv{overflow:auto;border-radius:10px;background:#d9d9d9}
 .paper{-webkit-print-color-adjust:exact;print-color-adjust:exact;position:relative;background:var(--kp,#fff);color:#000;width:var(--pw);min-height:var(--ph);padding:11mm 10mm}
-.ph{display:flex;justify-content:space-between;align-items:center;color:var(--kl,#000);border-bottom:2px solid var(--kg,#000);padding-bottom:3px;margin-bottom:10px;font:italic 700 13px var(--fl,Georgia),serif}
+.ph{display:flex;justify-content:space-between;align-items:center;color:var(--kl,#000);position:relative;padding-bottom:5px;margin-bottom:10px;font:italic 700 13px var(--fl,Georgia),serif}
 .pn{border:1.5px solid var(--kg,#000);border-radius:50%;min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px}
 .ft{color:var(--kl,#000);position:absolute;left:10mm;right:10mm;bottom:4mm;text-align:center;font:12px var(--fl,Georgia),serif}
 .blk{margin:0 0 10px}
@@ -129,6 +129,7 @@ textarea{min-height:90px}
 :is(.v-ipad,.v-mac) #t1>:nth-child(5){grid-row:3}
 :is(.v-ipad,.v-mac) #t1>:nth-child(6){grid-row:4}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;700&family=Markazi+Text:wght@400;700&family=Tajawal:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400;1,700&family=Cinzel:wght@400;700&family=Marcellus&family=Lora:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="app">
@@ -141,8 +142,13 @@ textarea{min-height:90px}
   </section>
   <section id="t1" class="on">
    <div class="row"><button class="btn fix" id="pp">‹</button><div id="pn" style="text-align:center;font-size:14px"></div><button class="btn fix" id="np">›</button><button class="btn fix" id="zm">−</button><button class="btn fix" id="zp">+</button></div>
+   <div class="row"><input id="jp" type="number" inputmode="numeric" min="1" placeholder="Hal. ke…" style="min-width:0"><button class="btn fix" id="jpb">Buka</button></div>
+   <div class="row"><button class="btn pri" id="afb">Isi otomatis halaman ini</button><button class="btn fix" id="afc">Hapus tanda</button></div>
    <div class="pv" id="pv"></div>
    <p class="hint">Ketuk kata pada kertas untuk mengisi rumus dan makna.</p>
+   <div class="card"><label>Tata letak teks kitab</label><button class="btn" id="hdb">Atur Posisi kepala halaman</button><div class="row" id="alb"><button class="btn" data-al="r" style="padding-left:4px;padding-right:4px">Kanan</button><button class="btn" data-al="c" style="padding-left:4px;padding-right:4px">Tengah</button><button class="btn" data-al="l" style="padding-left:4px;padding-right:4px">Kiri</button><button class="btn" data-al="j" style="padding-left:4px;padding-right:4px">Penuh</button></div>
+    <label>Jarak antar kata (mendatar): <span id="v_mc"></span> px</label><input type="range" id="mc" min="4" max="40">
+    <label>Jarak antar baris (tegak): <span id="v_lg"></span> px</label><input type="range" id="lg" min="0" max="60"></div>
    <div class="row"><button class="btn" id="ap">Tambah halaman</button><button class="btn dg" id="dp">Hapus halaman</button></div>
    <div class="card"><label>Teks utama halaman ini (satu baris = satu paragraf)</label><div class="row"><button class="btn" id="ps2">Tempel</button><button class="btn" id="up">Impor PDF / TXT</button></div><input type="file" id="pf" hidden>
 <div class="row"><label class="fix">Halaman PDF</label><input id="p1" type="number" min="1" value="1" aria-label="Dari halaman"><span class="fix">sampai</span><input id="p2" type="number" min="1" value="1" aria-label="Sampai halaman"></div>
@@ -161,8 +167,8 @@ textarea{min-height:90px}
     <label>Pengarang</label><input id="cv_au">
     <label>Lembaga / pemilik</label><input id="cv_pb" placeholder="Contoh: Pondok Pesantren Alfajar">
     <label>Gaya sampul</label><select id="cv_st"><option value="putih">Hitam putih (hemat tinta)</option><option value="navy">Navy emas</option><option value="hijau">Hijau emas</option><option value="kaligrafi">Kaligrafi putih</option><option value="latar">Latar gambar penuh (kapal / gambar sendiri)</option><option value="bahtera">Bahtera (kapal dan ombak)</option></select>
-    <label>Font judul Arab</label><select id="cv_fa"><option value="">Bawaan</option><option value="Amiri">Amiri</option><option value="Aref Ruqaa">Aref Ruqaa</option><option value="Reem Kufi">Reem Kufi</option><option value="Scheherazade New">Scheherazade New</option><option value="Noto Naskh Arabic">Noto Naskh Arabic</option><option value="Lateef">Lateef</option></select>
-<label>Font Latin sampul</label><select id="cv_fl"><option value="">Bawaan</option><option value="Jost">Jost</option><option value="Poppins">Poppins</option><option value="Montserrat">Montserrat</option><option value="Playfair Display">Playfair Display</option><option value="Georgia">Georgia</option></select>
+    <label>Font judul Arab</label><select id="cv_fa"><option value="">Bawaan</option><option value="Amiri">Amiri</option><option value="Aref Ruqaa">Aref Ruqaa</option><option value="Reem Kufi">Reem Kufi</option><option value="Scheherazade New">Scheherazade New</option><option value="Noto Naskh Arabic">Noto Naskh Arabic</option><option value="Lateef">Lateef</option><option value="El Messiri">El Messiri</option><option value="Markazi Text">Markazi Text</option><option value="Tajawal">Tajawal</option></select>
+<label>Font Latin sampul</label><select id="cv_fl"><option value="">Bawaan</option><option value="Jost">Jost</option><option value="Poppins">Poppins</option><option value="Montserrat">Montserrat</option><option value="Playfair Display">Playfair Display</option><option value="Georgia">Georgia</option><option value="Cormorant Garamond">Cormorant Garamond</option><option value="Cinzel">Cinzel</option><option value="Marcellus">Marcellus</option><option value="Lora">Lora</option></select>
     <label>Tulisan besar di bawah (khusus Kaligrafi putih; kosong = kata terakhir judul Arab)</label><input id="cv_big" class="ar" dir="rtl">
     <div class="row"><label for="c_bg" style="margin:0">Latar sampul</label><input type="color" id="c_bg" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="c_tx" style="margin:0">Tulisan</label><input type="color" id="c_tx" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="c_fr" style="margin:0">Bingkai / emas</label><input type="color" id="c_fr" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="c_ln" style="margin:0">Garis tengah</label><input type="color" id="c_ln" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="c_big" style="margin:0">Tulisan besar / ombak gelap</label><input type="color" id="c_big" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="c_sw" style="margin:0">Goresan / ombak muda</label><input type="color" id="c_sw" class="fix" style="width:56px;height:36px;padding:2px"></div><button class="btn" id="c_x">Warna sampul bawaan</button>
     <div class="card"><b>Khusus gaya Latar gambar penuh dan Bahtera</b><label>Gambar latar sendiri (kosong = gambar Safinah bawaan, khusus Latar gambar penuh)</label><div class="row"><input type="file" id="u_bgi" accept="image/*"><button class="btn fix" id="x_bgi">Hapus</button></div><label>Catatan kiri bawah (Arab)</label><textarea id="cv_nt" class="ar" dir="rtl" placeholder="Ketik catatan di sini"></textarea><label><input type="checkbox" id="o_pita" style="width:auto"> Pita sisi</label><label><input type="checkbox" id="o_orn" style="width:auto"> Hiasan atas dan garis</label><label><input type="checkbox" id="o_mtr" style="width:auto"> Matahari</label><label><input type="checkbox" id="o_kpl" style="width:auto"> Kapal / ilustrasi</label><label><input type="checkbox" id="o_omb" style="width:auto"> Ombak</label><label>Gambar sendiri pengganti kapal</label><div class="row"><input type="file" id="u_img" accept="image/*"><button class="btn fix" id="x_img">Hapus</button></div><label>Gambar kaligrafi pengganti judul Arab</label><div class="row"><input type="file" id="u_cal" accept="image/*"><button class="btn fix" id="x_cal">Hapus</button></div></div>
@@ -180,18 +186,21 @@ textarea{min-height:90px}
     <label>Label kiri atas halaman</label><input id="hl">
     <label>Teks bawah halaman (boleh kosong)</label><input id="ft">
     <label>Ukuran kertas</label><select id="pp2"><option>A4</option><option>A5</option><option>B5</option><option>F4</option></select>
-    <label>Font teks kitab</label><select id="f_fa"><option value="Amiri">Amiri</option><option value="Noto Naskh Arabic">Noto Naskh Arabic</option><option value="Scheherazade New">Scheherazade New</option><option value="Lateef">Lateef</option></select>
-<label>Font makna</label><select id="f_fm"><option value="Noto Naskh Arabic">Noto Naskh Arabic</option><option value="Amiri">Amiri</option><option value="Scheherazade New">Scheherazade New</option><option value="Lateef">Lateef</option></select>
-<label>Font rumus</label><select id="f_fr"><option value="Noto Naskh Arabic">Noto Naskh Arabic</option><option value="Amiri">Amiri</option><option value="Scheherazade New">Scheherazade New</option><option value="Lateef">Lateef</option></select>
-<label>Font Latin (kepala halaman dan terjemah)</label><select id="f_fl"><option value="Georgia">Georgia</option><option value="Jost">Jost</option><option value="Poppins">Poppins</option><option value="Montserrat">Montserrat</option><option value="Playfair Display">Playfair Display</option></select>
+    <label>Font teks kitab</label><select id="f_fa"><option value="Amiri">Amiri</option><option value="Noto Naskh Arabic">Noto Naskh Arabic</option><option value="Scheherazade New">Scheherazade New</option><option value="Lateef">Lateef</option><option value="El Messiri">El Messiri</option><option value="Markazi Text">Markazi Text</option><option value="Tajawal">Tajawal</option><option value="Aref Ruqaa">Aref Ruqaa</option></select>
+<label>Font makna</label><select id="f_fm"><option value="Noto Naskh Arabic">Noto Naskh Arabic</option><option value="Amiri">Amiri</option><option value="Scheherazade New">Scheherazade New</option><option value="Lateef">Lateef</option><option value="El Messiri">El Messiri</option><option value="Markazi Text">Markazi Text</option><option value="Tajawal">Tajawal</option><option value="Aref Ruqaa">Aref Ruqaa</option></select>
+<label>Font rumus</label><select id="f_fr"><option value="Noto Naskh Arabic">Noto Naskh Arabic</option><option value="Amiri">Amiri</option><option value="Scheherazade New">Scheherazade New</option><option value="Lateef">Lateef</option><option value="El Messiri">El Messiri</option><option value="Markazi Text">Markazi Text</option><option value="Tajawal">Tajawal</option><option value="Aref Ruqaa">Aref Ruqaa</option></select>
+<label>Font Latin (kepala halaman dan terjemah)</label><select id="f_fl"><option value="Georgia">Georgia</option><option value="Jost">Jost</option><option value="Poppins">Poppins</option><option value="Montserrat">Montserrat</option><option value="Playfair Display">Playfair Display</option><option value="Cormorant Garamond">Cormorant Garamond</option><option value="Cinzel">Cinzel</option><option value="Marcellus">Marcellus</option><option value="Lora">Lora</option></select>
+<button class="btn" id="ufb">Pasang font dari file (.ttf / .otf)</button><input type="file" id="uff" hidden><div id="ufl"></div>
     <div class="row"><label for="k_ka" style="margin:0">Teks kitab</label><input type="color" id="k_ka" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="k_km" style="margin:0">Makna</label><input type="color" id="k_km" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="k_kr" style="margin:0">Rumus</label><input type="color" id="k_kr" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="k_kl" style="margin:0">Teks Latin</label><input type="color" id="k_kl" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="k_kg" style="margin:0">Garis dan nomor halaman</label><input type="color" id="k_kg" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="k_kp" style="margin:0">Kertas</label><input type="color" id="k_kp" class="fix" style="width:56px;height:36px;padding:2px"></div><button class="btn" id="k_x">Warna halaman bawaan</button>
+    <label><input type="checkbox" id="gd" style="width:auto"> Gradasi teks kitab</label><div class="row"><button class="btn" data-g="#8a6414,#c99a2e" style="padding-left:4px;padding-right:4px;background:linear-gradient(90deg,#8a6414,#c99a2e);color:#fff">Emas</button><button class="btn" data-g="#065f46,#0e8a8a" style="padding-left:4px;padding-right:4px;background:linear-gradient(90deg,#065f46,#0e8a8a);color:#fff">Zamrud</button><button class="btn" data-g="#1e3a8a,#7c3aed" style="padding-left:4px;padding-right:4px;background:linear-gradient(90deg,#1e3a8a,#7c3aed);color:#fff">Safir</button><button class="btn" data-g="#7f1d1d,#b45309" style="padding-left:4px;padding-right:4px;background:linear-gradient(90deg,#7f1d1d,#b45309);color:#fff">Marun</button></div><div class="row"><label for="g1" style="margin:0">Warna awal (kanan)</label><input type="color" id="g1" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="g2" style="margin:0">Warna akhir (kiri)</label><input type="color" id="g2" class="fix" style="width:56px;height:36px;padding:2px"></div>
     <label>Ukuran teks kitab: <span id="v_as"></span></label><input type="range" id="as" min="16" max="42">
     <label>Ukuran makna: <span id="v_ms"></span></label><input type="range" id="ms" min="7" max="18">
     <label>Ukuran rumus: <span id="v_rs"></span></label><input type="range" id="rs" min="7" max="18">
-    <label>Jarak antarkata: <span id="v_mc"></span> px</label><input type="range" id="mc" min="4" max="24">
     <label>Kedalaman makna (jarak baris): <span id="v_kd"></span> px</label><input type="range" id="kd" min="24" max="70">
     <label>Kemiringan makna: <span id="v_ang"></span>°</label><input type="range" id="ang" min="0" max="30">
    </div>
+   </section>
+   <section id="t5">
    <div class="card"><label>Simpan online (Firebase)</label>
 <input id="em" type="text" placeholder="Username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" style="width:100%">
 <input id="pw" type="password" placeholder="Kata sandi (min. 6 karakter)" autocomplete="current-password" style="width:100%;margin-top:8px">
@@ -204,8 +213,8 @@ textarea{min-height:90px}
    <div class="card"><label>Cadangan file (semua project)</label><div class="row"><button class="btn pri" id="fx">Unduh cadangan</button><button class="btn" id="fi">Pulihkan dari file</button></div><input type="file" id="ff" accept="application/json,.json" hidden></div>
    <div class="card"><label>Cadangan data (salin teks ini untuk disimpan, tempel untuk memulihkan)</label><textarea id="bk"></textarea><div class="row"><button class="btn" id="bm">Buat cadangan</button><button class="btn pri" id="br">Pulihkan</button></div></div>
   </section>
- </main>
- <div class="tabs"><button data-t="t4">Project</button><button class="on" data-t="t1">Halaman</button><button data-t="t2">Rumus</button><button data-t="t3">Atur</button></div>
+</main>
+ <div class="tabs"><button data-t="t4">Project</button><button class="on" data-t="t1">Halaman</button><button data-t="t2">Rumus</button><button data-t="t3">Atur</button><button data-t="t5">Akun</button></div>
  <div class="sh" id="sh">
   <div id="lv"></div>
   <div id="ed">
@@ -349,6 +358,13 @@ function rumusPos(w){
  const y=A.base-A.asc-Math.max(4,s.as*.18)-R.desc;
  return {need:R.asc-y,y:y-R.base};
 }
+function gcol(s,t){if(!s.gd)return '';t=Math.min(1,Math.max(0,t));const a=s.g1||'#8a6414',b=s.g2||'#c99a2e',m=i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t);return ` style="color:rgb(${m(1)},${m(3)},${m(5)})"`}
+function fillGd(){$('gd').checked=!!S.set.gd;$('g1').value=S.set.g1||'#8a6414';$('g2').value=S.set.g2||'#c99a2e'}
+var hdE=null;
+function headHTML(idx){const h=S.set.hd||{},at=k=>{const[x,y]=h[k]||[0,0];return `position:relative;left:${x}px;top:${y}px;`},f=`font-size:${h.fs||13}px;font-weight:${h.nb?400:700};`,n=h.ns||24,g=h.g||[0,0];
+ return `<div class="ph" data-h="a" style="${at('a')}"><span data-h="l" style="${at('l')}${f}">${esc(S.hl)}</span><span class="pn" data-h="n" style="${at('n')}${f}min-width:${n}px;height:${n}px">${idx+1}</span><span data-h="t" style="${at('t')}${f}">${esc(S.title)}</span><i data-h="g" style="position:absolute;left:${g[0]}px;right:${-g[0]}px;bottom:${-g[1]}px;height:${h.gt||2}px;background:var(--kg,#000)"></i></div>`}
+function markAu(){cur().b.forEach((b,i)=>b.forEach((w,j)=>{if(w.au&&w.au===w.m)$('pv').querySelectorAll(`[data-b="${i}"][data-w="${j}"]`).forEach(e=>e.style.background='#fff1b8')}))}
+function markHd(){if(!hdE)return;const o=$('pv').querySelector(`[data-h="${hdE}"]`);if(o)o.style.outline='2px dashed #c0392b'}
 function paperHTML(p,idx,sl){
  const s=S.set,th=s.ang*Math.PI/180,c=Math.cos(th),n=Math.sin(th),LW=(PAP[s.paper][0]-20)*96/25.4;
  /* makna dibaca kanan ke kiri; bila mencapai batas kedalaman, lanjut ke deretan miring baru di sebelah kirinya */
@@ -388,13 +404,18 @@ function paperHTML(p,idx,sl){
    L.a=xa+wa+gap;
    if(m){L.p=m;L.drop=Math.max(L.drop,m.drop)}
   });
-  return '<div class="blk">'+lines.map(L=>`<div class="ln" style="height:${Math.ceil(top+L.drop+2)}px">`+L.it.map(t=>{
+  lines.forEach((L,li)=>{
+   const al=s.al||'r',used=Math.max(L.a-gap,...L.it.flatMap(t=>t.m?t.m.parts.map(q=>q.x+q.len*c):[])),free=Math.max(0,LW-used);
+   const off=al==='c'?free/2:al==='l'?free:0,add=al==='j'&&li<lines.length-1&&L.it.length>1?free/(L.it.length-1):0;
+   L.it.forEach((t,k)=>{const d=off+add*k;t.xa+=d;if(t.m)t.m.parts.forEach(q=>q.x+=d)});
+  });
+  return '<div class="blk">'+lines.map(L=>`<div class="ln" style="height:${Math.ceil(top+L.drop+2+(s.lg||0))}px">`+L.it.map(t=>{
    const on=sl&&sl.b===i&&sl.w===t.j,d=`data-b="${i}" data-w="${t.j}"`;
-   return `<div class="wa${on?' sel':''}" ${d} style="right:${t.xa.toFixed(1)}px;padding-top:${rh}px">`+(t.w.r?`<span class="r" style="top:${(rh+rumusPos(t.w).y).toFixed(1)}px">${esc(t.w.r)}</span>`:'')+`<span class="a">${esc(t.w.a)}</span></div>`
+   return `<div class="wa${on?' sel':''}" ${d} style="right:${t.xa.toFixed(1)}px;padding-top:${rh}px">`+(t.w.r?`<span class="r" style="top:${(rh+rumusPos(t.w).y).toFixed(1)}px">${esc(t.w.r)}</span>`:'')+`<span class="a"${gcol(s,(t.xa+tw(t.w.a,'fa',s.as)/2)/LW)}>${esc(t.w.a)}</span></div>`
     +(t.m?t.m.parts.map(p=>`<div class="wm${on?' sel':''}" ${d} style="right:${p.x.toFixed(1)}px;top:${top}px;font-size:${(s.ms*t.m.f).toFixed(1)}px;transform:rotate(-${s.ang}deg)">${esc(p.t)}</div>`).join(''):'');
   }).join('')+'</div>').join('')+'</div>';
  }).join('');
- return `<div class="paper"><div class="ph"><span>${esc(S.hl)}</span><span class="pn">${idx+1}</span><span>${esc(S.title)}</span></div>${bl}`
+ return `<div class="paper">${headHTML(idx)}${bl}`
   +(p.t?`<div class="tr">${esc(p.t)}</div>`:'')+(S.foot?`<div class="ft">${esc(S.foot)}</div>`:'')+'</div>';
 }
 const KD={ka:'#000000',km:'#000000',kr:'#000000',kl:'#000000',kg:'#000000',kp:'#ffffff'};
@@ -559,7 +580,7 @@ function nextEmpty(){
  if(o.i!==S.pi){S.pi=o.i;sel=null;save();render()}
  openSh(o.j,o.k);$('sm').focus();
 }
-function drawPaper(){$('pv').innerHTML='<div id="sc">'+paperHTML(cur(),S.pi,sel)+'</div>';fixM($('sc'));fit();liveView();livePage();syncNt();warnFull();progress();clearTimeout(_pt);_pt=setTimeout(buildPA,500)}
+function drawPaper(){$('pv').innerHTML='<div id="sc">'+paperHTML(cur(),S.pi,sel)+'</div>';markAu();markHd();fixM($('sc'));fit();liveView();livePage();syncNt();warnFull();progress();clearTimeout(_pt);_pt=setTimeout(buildPA,500)}
 /* pratinjau langsung di tab Atur */
 function livePage(){const v=$('pvs');if(!v.clientWidth)return;const y=v.scrollTop;v.innerHTML=paperHTML(cur(),S.pi,null);v.firstElementChild.style.zoom=v.clientWidth/(PAP[S.set.paper][0]*96/25.4);v.scrollTop=y}
 function render(){
@@ -571,7 +592,7 @@ function render(){
  $('ti').value=S.title;$('hl').value=S.hl;$('ft').value=S.foot||'';$('pp2').value=S.set.paper;
  fillCover();fillColors();
  FK.forEach(k=>$('f_'+k).value=S.set[k]||FD[k]);
- ['as','ms','rs','mc','ang','kd'].forEach(k=>{$(k).value=S.set[k];$('v_'+k).textContent=S.set[k]});
+ ['as','ms','rs','mc','ang','kd','lg'].forEach(k=>{$(k).value=S.set[k]||0;$('v_'+k).textContent=S.set[k]||0});markAl();fillGd();
 }
 function chips(){
  const x=cur().b[sel.b][sel.w];
@@ -721,7 +742,9 @@ $('ti').oninput=e=>{S.title=e.target.value;$('ttl').textContent=S.title;save();d
 $('hl').oninput=e=>{S.hl=e.target.value;save();drawPaper()};
 $('ft').oninput=e=>{S.foot=e.target.value;save();drawPaper()};
 $('pp2').onchange=e=>{S.set.paper=e.target.value;save();vars();drawPaper();drawCover()};
-['as','ms','rs','mc','ang','kd'].forEach(k=>$(k).oninput=e=>{S.set[k]=+e.target.value;$('v_'+k).textContent=e.target.value;save();vars();drawPaper()});
+function markAl(){document.querySelectorAll('#alb button').forEach(b=>b.classList.toggle('pri',b.dataset.al===(S.set.al||'r')))}
+document.querySelectorAll('#alb button').forEach(b=>b.onclick=()=>{S.set.al=b.dataset.al;markAl();save();drawPaper()});
+['as','ms','rs','mc','ang','kd','lg'].forEach(k=>$(k).oninput=e=>{S.set[k]=+e.target.value;$('v_'+k).textContent=e.target.value;save();vars();drawPaper()});
 $('bm').onclick=()=>{$('bk').value=JSON.stringify(S);$('bk').select()};
 $('br').onclick=()=>{if(busy){toast('Tunggu sinkron selesai.');return}try{const d=JSON.parse($('bk').value);if(!Array.isArray(d.pages)||!d.pages.length)throw 0;S=lengkapi(d);sel=null;save();
  /* lupakan riwayat sinkron: sinkron berikutnya menggabung, tidak menghapus halaman online */
@@ -996,6 +1019,59 @@ $('rl').onclick=async()=>{if(waiting())return;if(!navigator.onLine){toast('Sambu
  save();try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()};
 fb().then(startSync).catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* font pasangan sendiri, disimpan di HP ini (IndexedDB) */
+const UF=[],ufSel=['f_fa','f_fm','f_fr','f_fl','cv_fa','cv_fl'];
+const ufDB=()=>new Promise((ok,no)=>{const q=indexedDB.open('mp_font',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{keyPath:'n'});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const ufTx=async(mode,fn)=>{const db=await ufDB();return new Promise((ok,no)=>{const t=db.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
+async function ufLoad(n,data){const face=new FontFace(n,data.slice(0));await face.load();document.fonts.add(face);const old=UF.find(u=>u.n===n);if(old)document.fonts.delete(old.face),old.face=face;else UF.push({n,face});
+ ufSel.forEach(id=>{if(![...$(id).options].some(o=>o.value===n))$(id).add(new Option(n,n))})}
+function ufShow(){
+ FK.forEach(k=>$('f_'+k).value=S.set[k]||FD[k]);['fa','fl'].forEach(k=>$('cv_'+k).value=(S.cv||{})[k]||'');
+ $('ufl').textContent='';UF.forEach(u=>{const b=document.createElement('button');b.className='btn dg';b.textContent='Hapus '+u.n;b.onclick=async()=>{try{await ufTx('readwrite',s=>s.delete(u.n));document.fonts.delete(u.face);UF.splice(UF.indexOf(u),1);ufSel.forEach(id=>[...$(id).options].forEach(o=>{if(o.value===u.n)o.remove()}));ufRefresh()}catch(e){toast('Gagal menghapus font')}};$('ufl').append(b)});
+}
+function ufRefresh(){ufShow();vars();MC.clear();IK.clear();drawPaper();drawCover()}
+$('ufb').onclick=()=>$('uff').click();
+$('uff').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ const n=f.name.replace(/\.[^.]+$/,'').replace(/[^\w -]/g,' ').trim().slice(0,40)||'Font saya';
+ try{const data=await f.arrayBuffer();await ufLoad(n,data);await ufTx('readwrite',s=>s.put({n,data}));ufRefresh();toast('Font "'+n+'" terpasang. Pilih di daftar font.')}catch(x){toast('Gagal memasang. Pakai file .ttf, .otf, atau .woff')}};
+ufTx('readonly',s=>s.getAll()).then(async all=>{for(const u of all)await ufLoad(u.n,u.data).catch(()=>{});if(all.length)ufRefresh()}).catch(()=>{});
+const setGd=o=>{Object.assign(S.set,o);fillGd();save();drawPaper()};
+$('gd').onchange=e=>setGd({gd:e.target.checked});
+['g1','g2'].forEach(k=>$(k).oninput=e=>setGd({[k]:e.target.value,gd:true}));
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const[g1,g2]=b.dataset.g.split(',');setGd({g1,g2,gd:true})});
+/* kepala halaman: posisi terkunci sampai mode Atur Posisi dibuka */
+const HDN={a:'Semua',l:'Teks kiri',n:'Bulatan',t:'Teks kanan',g:'Garis'},HDS=[['fs','Ukuran teks',13,8,24],['ns','Ukuran bulatan',24,16,44],['gt','Tebal garis',2,1,8]];
+const hdBox=document.createElement('div');
+hdBox.style.cssText='display:none;position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom,0px));max-height:46vh;overflow:auto;z-index:50;background:#14213a;color:#fff;border:1px solid #b8924a;border-radius:14px;padding:10px;font-size:13px';
+const B=(a,t,c='')=>`<button class="btn ${c}" ${a} style="padding:6px 2px;min-width:0">${t}</button>`;
+hdBox.innerHTML='<div class="row">'+Object.entries(HDN).map(([k,n])=>B(`data-o="${k}"`,n)).join('')+'</div><div class="row">'+[['-2,0','←'],['0,-2','↑'],['0,2','↓'],['2,0','→']].map(([d,t])=>B(`data-m="${d}"`,t)).join('')+'</div>'+HDS.map(([k,n,,a,z])=>`<label>${n}</label><input type="range" data-s="${k}" min="${a}" max="${z}">`).join('')+'<label><input type="checkbox" data-bold style="width:auto"> Teks tebal</label><div class="row">'+B('data-x="ok"','Selesai','pri')+B('data-x="no"','Batal')+B('data-x="rs"','Reset','dg')+'</div>';
+document.body.append(hdBox);
+const hdFill=()=>{const h=S.set.hd||{};HDS.forEach(([k,,d])=>hdBox.querySelector(`[data-s="${k}"]`).value=h[k]||d);hdBox.querySelector('[data-bold]').checked=!h.nb;hdBox.querySelectorAll('[data-o]').forEach(b=>b.classList.toggle('pri',b.dataset.o===hdE))};
+const hdSet=o=>{S.set.hd={...S.set.hd,...o};save();drawPaper()};
+let hdOld,hdRef;
+$('hdb').onclick=()=>{hdE='a';hdRef=S.set;hdOld=S.set.hd&&{...S.set.hd};hdBox.style.display='block';hdFill();drawPaper();$('pv').scrollIntoView({block:'start'})};
+hdBox.onclick=e=>{const d=e.target.dataset;
+ if(d.o){hdE=d.o;hdFill();drawPaper()}
+ if(d.m){const[x,y]=d.m.split(',').map(Number),h=S.set.hd||{},[px,py]=h[hdE]||[0,0],lim=v=>Math.max(-200,Math.min(200,v));hdSet({[hdE]:[lim(px+x),lim(py+y)]})}
+ if(d.x){if(d.x==='rs'){S.set.hd={};save();hdFill();drawPaper();return}
+  if(d.x==='no'&&hdRef===S.set){S.set.hd=hdOld;save()}
+  hdE=null;hdBox.style.display='none';drawPaper()}};
+hdBox.oninput=e=>{const d=e.target.dataset;if(d.s)hdSet({[d.s]:+e.target.value});else if('bold' in d)hdSet({nb:!e.target.checked})};
+$('pv').addEventListener('click',e=>{if(!hdE)return;e.stopPropagation();const o=e.target.closest('[data-h]');if(o){hdE=o.dataset.h;hdFill();drawPaper()}},true);
+/* isi otomatis: hanya kata kosong, harakat persis sama, dan maknanya cuma satu macam */
+const exact=a=>a.replace(/[.,،؛:؟!()«»\[\]]/g,'');
+$('afb').onclick=()=>{
+ const all=[...IX.items.filter(p=>p.id!==IX.active).flatMap(p=>words(load(p.id))),...words(S)],map=new Map();
+ all.forEach(w=>{const k=exact(w.a);if(!k)return;const v=map.get(k)||new Map();v.set(w.m,w.r||'');map.set(k,v)});
+ let n=0,skip=0;
+ cur().b.flat().forEach(w=>{const v=map.get(exact(w.a));if(w.m||!v)return;if(v.size>1){skip++;return}
+  const[[m,r]]=v;w.m=m;w.au=m;if(!w.r&&r)w.r=r;n++});
+ if(n){DC=null;save();drawPaper()}
+ toast(`${n} kata terisi`+(skip?`, ${skip} dilewati (maknanya lebih dari satu)`:''));
+};
+$('afc').onclick=()=>{cur().b.flat().forEach(w=>delete w.au);save();drawPaper()};
+$('jpb').onclick=()=>{const n=Math.round(+$('jp').value);if(!(n>=1&&n<=S.pages.length)){toast('Isi nomor 1 sampai '+S.pages.length);return}
+ S.pi=n-1;sel=null;store(IX.active,S);drawPaper();$('jp').value='';$('jp').blur()};
 </script>
 </body>
 </html>

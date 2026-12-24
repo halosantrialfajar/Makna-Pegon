@@ -1,4 +1,4 @@
-const C='mp-v6',CDNJS='https://cdnjs.cloudflare.com/ajax/libs/',FB='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const C='mp-v13',CDNJS='https://cdnjs.cloudflare.com/ajax/libs/',FB='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
 const APP=['./','index.html','manifest.json','icon-192.png','icon-512.png','latar-safinah.jpg','latar-belakang.jpg'];
 const LIB=[CDNJS+'html2canvas/1.4.1/html2canvas.min.js',CDNJS+'jspdf/2.5.1/jspdf.umd.min.js',CDNJS+'pdf.js/3.11.174/pdf.min.js',CDNJS+'pdf.js/3.11.174/pdf.worker.min.js',
  FB+'app.js',FB+'auth.js',FB+'firestore-lite.js',
