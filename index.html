@@ -153,7 +153,8 @@ textarea{min-height:90px}
    <div class="row"><button class="btn" id="ap">Tambah halaman</button><button class="btn dg" id="dp">Hapus halaman</button></div>
    <div class="card"><label>Teks utama halaman ini (satu baris = satu paragraf)</label><div class="row"><button class="btn" id="ps2">Tempel</button><button class="btn" id="up">Impor PDF / TXT</button></div><input type="file" id="pf" hidden>
 <div class="row"><label class="fix">Halaman PDF</label><input id="p1" type="number" min="1" value="1" aria-label="Dari halaman"><span class="fix">sampai</span><input id="p2" type="number" min="1" value="1" aria-label="Sampai halaman"></div>
-<p class="hint">Hapus, ketik, atau tambah langsung di kotak ini, lalu ketuk Simpan teks. Makna pada kata yang tidak diganti tetap ada. PDF pindaian (gambar) belum bisa dibaca.</p><textarea id="nt" class="ar" dir="rtl" rows="9" style="font-size:22px;line-height:2"></textarea><div class="row"><button class="btn pri" id="add">Simpan teks</button><button class="btn dg" id="db2">Kosongkan kotak</button></div></div>
+<p class="hint">Hapus, ketik, atau tambah langsung di kotak ini, lalu ketuk Simpan teks. Makna pada kata yang tidak diganti tetap ada. PDF pindaian (gambar) belum bisa dibaca.</p><textarea id="nt" class="ar" dir="rtl" rows="9" style="font-size:22px;line-height:2"></textarea>
+<div class="row"><button class="btn" id="aih">Harakat otomatis (AI)</button></div><p class="hint">Blok baris atau kalimat di kotak teks untuk memberi harakat bagian itu saja. Tanpa blok, seluruh teks.</p><details id="akr"><summary class="hint">Kunci API Gemini</summary><p class="hint">Buat di aistudio.google.com/apikey, tempel di sini. Disimpan di HP ini saja. Teks halaman dikirim ke Google.</p><div class="row"><input id="akv" type="password" autocomplete="off" placeholder="Tempel kunci"><button class="btn fix" id="aks">Simpan</button></div></details><div class="row"><button class="btn pri" id="add">Simpan teks</button><button class="btn dg" id="db2">Kosongkan kotak</button></div></div>
    <div class="card"><label>Terjemah halaman ini (tampil di bawah garis putus-putus)</label><textarea id="tr"></textarea></div>
   </section>
   <section id="t2">
@@ -1123,6 +1124,33 @@ $('push').onclick=()=>{const p=cur();if(!p.b.length)return;let q=S.pages[S.pi+1]
 }
 /* mode khusus dimatikan saat pindah menu atau menutup panel */
 document.querySelectorAll('.tabs button,#pnl button').forEach(b=>b.addEventListener('click',()=>{if(pbOn)$('pbb').click();if(hdE)hdBox.querySelector('[data-x="ok"]').click()}));
+/* harakat otomatis dengan Gemini; kunci API milik pengguna, disimpan hanya di HP ini */
+const aiKey=()=>{try{return localStorage.getItem('mp_ai')||''}catch(e){return ''}};
+const noH=s=>s.normalize('NFC').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/\s+/g,' ').trim();
+$('aks').onclick=()=>{try{localStorage.setItem('mp_ai',$('akv').value.trim());$('akv').value='';$('akr').open=false;toast(aiKey()?'Kunci disimpan di HP ini':'Kunci dihapus')}catch(e){toast('Kunci tidak bisa disimpan')}};
+let aiSel=null;
+$('aih').addEventListener('pointerdown',()=>{const t=$('nt'),a=t.selectionStart,s=t.value.slice(a,t.selectionEnd);aiSel=s.trim()?{a:a+s.length-s.trimStart().length,s:s.trim()}:null});
+$('aih').onclick=async function(){
+ const all=$('nt').value,p=cur(),key=aiKey(),pick=aiSel;aiSel=null;
+ let a=0,src=all;
+ if(pick){a=all.slice(pick.a,pick.a+pick.s.length)===pick.s?pick.a:all.indexOf(pick.s);if(a<0){toast('Blok ulang teksnya');return}src=pick.s}
+ if(!src.trim()){toast('Kotak teks masih kosong');return}
+ if(!key){$('akr').open=true;$('akv').focus();toast('Isi kunci API Gemini dulu');return}
+ const body=JSON.stringify({systemInstruction:{parts:[{text:'Tambahkan harakat (tasykil) lengkap dan benar menurut nahwu dan sharaf pada teks Arab kitab fikih berikut. Jangan mengubah, menambah, atau menghapus huruf, kata, tanda baca, spasi, atau baris. Pertahankan harakat yang sudah ada. Balas dengan teksnya saja.'}]},contents:[{parts:[{text:src}]}]});
+ this.disabled=true;this.textContent='Memproses…';
+ try{let r;
+  for(const m of ['gemini-3.8-flash','gemini-3.5-flash-lite']){r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body});if(r.ok||![404,429,500,503].includes(r.status))break}
+  if(!r.ok){toast(r.status===429?'Jatah gratis habis, coba lagi nanti':[400,401,403].includes(r.status)?'Kunci API ditolak':'AI gagal ('+r.status+')');return}
+  const out=((await r.json()).candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('').replace(/```\w*/g,'').trim().split('\n').filter(l=>l.trim());
+  if(cur()!==p||$('nt').value!==all){toast('Teks sudah berubah, ulangi lagi');return}
+  const lines=src.split('\n').filter(l=>l.trim());
+  if(out.length!==lines.length){toast('Hasil AI mengubah susunan baris, dibatalkan');return}
+  let skip=0,k=0;const done=src.split('\n').map(l=>{if(!l.trim())return l;const o=out[k++].trim();return noH(l)===noH(o)?o:(skip++,l)}).join('\n');
+  setNt(all.slice(0,a)+done+all.slice(a+src.length));
+  $('nt').focus();toast(skip?skip+' baris dibiarkan karena AI mengubah huruf':'Selesai. Periksa, lalu ketuk Simpan teks');
+ }catch(e){toast('Gagal: periksa koneksi internet')}
+ finally{this.disabled=false;this.textContent='Harakat otomatis (AI)'}
+};
 </script>
 </body>
 </html>
