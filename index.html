@@ -95,7 +95,17 @@ textarea{min-height:90px}
 .cov.kal>div{flex:none;height:56%;border:0;justify-content:center;gap:5mm;padding:8mm 10mm 0}
 .cov.kal>div>div:empty{display:none}.cov.kal .ca{font:700 58px/1.7 var(--cfa,'Aref Ruqaa'),'Amiri',serif}.cov.kal .cl{width:22mm;border-color:var(--cln,#c62828);margin:6px auto 12px}
 .cov.kal svg{position:absolute;left:0;bottom:0;width:100%;height:44%}
-.cov.kal .hr{position:absolute;left:-8%;bottom:-13%;white-space:nowrap;direction:rtl;font:700 230px/1 var(--cfa,'Aref Ruqaa'),'Amiri',serif;color:var(--cbig,#222)}
+.cov.kal .hr{position:absolute;left:0;bottom:1%;white-space:nowrap;direction:rtl;font:700 150px/1.25 var(--cfa,'Aref Ruqaa'),'Amiri',serif;color:var(--cbig,#222)}
+.paper.cov.bah{position:relative;padding:0}
+.cov.bah>div{position:absolute;flex:none;display:block;border:0;padding:0;left:11%;right:5%;overflow-wrap:anywhere}
+.cov.bah>svg{position:absolute;inset:0;width:100%;height:100%}
+.bah .bt{top:11%;height:28%;display:flex!important;flex-direction:column;justify-content:center;align-items:center;font:700 calc(var(--pw)*.125)/1.6 var(--cfa,'Amiri'),serif}
+.bah .bt img{max-width:100%;max-height:100%}
+.bah .bl{top:41%;font-family:var(--cfl,'Playfair Display'),serif}
+.bah .bl b{display:block;font-weight:400;font-size:calc(var(--pw)*.052);letter-spacing:.22em;text-transform:uppercase;line-height:1.3}
+.bah .bl i{display:block;font-size:calc(var(--pw)*.026);margin-top:1.5%}.bah .bl span{display:block;font-size:calc(var(--pw)*.022);margin-top:1%}
+.cov.bah>.bn{top:auto;right:auto;bottom:4%;max-width:45%;direction:rtl;white-space:pre-wrap;font:calc(var(--pw)*.03)/1.7 var(--cfa,'Amiri'),serif}
+.cov.bah>.lt{position:absolute;inset:0;width:100%;height:100%}
 .paper.cov{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </style>
 <style>
@@ -137,16 +147,17 @@ textarea{min-height:90px}
   <section id="t3">
    <div class="card"><label>Sampul kitab</label>
     <label><input type="checkbox" id="cv_on" style="width:auto"> Sertakan sampul saat cetak dan PDF</label>
-    <label>Judul Arab</label><input id="cv_ar" class="ar" dir="rtl" placeholder="سفينة النجا">
+    <label>Judul Arab</label><input id="cv_ar" class="ar" dir="rtl" placeholder="Ketik judul Arab di sini">
     <label>Judul Latin (kosong = judul kitab)</label><input id="cv_ttl">
-    <label>Keterangan</label><input id="cv_sub" placeholder="Makna Pegon">
+    <label>Keterangan</label><input id="cv_sub" placeholder="Contoh: Makna Pegon">
     <label>Pengarang</label><input id="cv_au">
-    <label>Lembaga / pemilik</label><input id="cv_pb" placeholder="Pondok Pesantren Alfajar">
-    <label>Warna sampul</label><select id="cv_st"><option value="putih">Hitam putih (hemat tinta)</option><option value="navy">Navy emas</option><option value="hijau">Hijau emas</option><option value="kaligrafi">Kaligrafi putih</option></select>
+    <label>Lembaga / pemilik</label><input id="cv_pb" placeholder="Contoh: Pondok Pesantren Alfajar">
+    <label>Warna sampul</label><select id="cv_st"><option value="putih">Hitam putih (hemat tinta)</option><option value="navy">Navy emas</option><option value="hijau">Hijau emas</option><option value="kaligrafi">Kaligrafi putih</option><option value="latar">Latar gambar penuh</option><option value="bahtera">Bahtera (kapal dan ombak)</option></select>
     <label>Font judul Arab</label><select id="cv_fa"><option value="">Bawaan</option><option value="Amiri">Amiri</option><option value="Aref Ruqaa">Aref Ruqaa</option><option value="Reem Kufi">Reem Kufi</option><option value="Scheherazade New">Scheherazade New</option><option value="Noto Naskh Arabic">Noto Naskh Arabic</option><option value="Lateef">Lateef</option></select>
 <label>Font Latin sampul</label><select id="cv_fl"><option value="">Bawaan</option><option value="Jost">Jost</option><option value="Poppins">Poppins</option><option value="Montserrat">Montserrat</option><option value="Playfair Display">Playfair Display</option><option value="Georgia">Georgia</option></select>
     <label>Tulisan besar di bawah (khusus Kaligrafi putih; kosong = kata terakhir judul Arab)</label><input id="cv_big" class="ar" dir="rtl">
-    <div class="row"><label for="c_bg" style="margin:0">Latar sampul</label><input type="color" id="c_bg" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="c_tx" style="margin:0">Tulisan</label><input type="color" id="c_tx" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="c_fr" style="margin:0">Bingkai</label><input type="color" id="c_fr" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="c_ln" style="margin:0">Garis tengah</label><input type="color" id="c_ln" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="c_big" style="margin:0">Tulisan besar (Kaligrafi)</label><input type="color" id="c_big" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="c_sw" style="margin:0">Goresan (Kaligrafi)</label><input type="color" id="c_sw" class="fix" style="width:56px;height:36px;padding:2px"></div><button class="btn" id="c_x">Warna sampul bawaan</button>
+    <div class="row"><label for="c_bg" style="margin:0">Latar sampul</label><input type="color" id="c_bg" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="c_tx" style="margin:0">Tulisan</label><input type="color" id="c_tx" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="c_fr" style="margin:0">Bingkai / emas</label><input type="color" id="c_fr" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="c_ln" style="margin:0">Garis tengah</label><input type="color" id="c_ln" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="c_big" style="margin:0">Tulisan besar / ombak gelap</label><input type="color" id="c_big" class="fix" style="width:56px;height:36px;padding:2px"></div><div class="row"><label for="c_sw" style="margin:0">Goresan / ombak muda</label><input type="color" id="c_sw" class="fix" style="width:56px;height:36px;padding:2px"></div><button class="btn" id="c_x">Warna sampul bawaan</button>
+    <div class="card"><b>Khusus gaya Latar gambar penuh dan Bahtera</b><label>Gambar latar sendiri (kosong = gambar Safinah bawaan, khusus Latar gambar penuh)</label><div class="row"><input type="file" id="u_bgi" accept="image/*"><button class="btn fix" id="x_bgi">Hapus</button></div><label>Catatan kiri bawah (Arab)</label><textarea id="cv_nt" class="ar" dir="rtl" placeholder="Ketik catatan di sini"></textarea><label><input type="checkbox" id="o_pita" style="width:auto"> Pita sisi</label><label><input type="checkbox" id="o_orn" style="width:auto"> Hiasan atas dan garis</label><label><input type="checkbox" id="o_mtr" style="width:auto"> Matahari</label><label><input type="checkbox" id="o_kpl" style="width:auto"> Kapal / ilustrasi</label><label><input type="checkbox" id="o_omb" style="width:auto"> Ombak</label><label>Gambar sendiri pengganti kapal</label><div class="row"><input type="file" id="u_img" accept="image/*"><button class="btn fix" id="x_img">Hapus</button></div><label>Gambar kaligrafi pengganti judul Arab</label><div class="row"><input type="file" id="u_cal" accept="image/*"><button class="btn fix" id="x_cal">Hapus</button></div></div>
     <label>Pratinjau sampul</label><div class="pv" id="cvp"></div>
    </div>
    <div class="card">
@@ -373,19 +384,37 @@ function paperHTML(p,idx,sl){
 }
 const KD={ka:'#000000',km:'#000000',kr:'#000000',kl:'#000000',kg:'#000000',kp:'#ffffff'};
 const CV={bg:'--cbg',tx:'--c',fr:'--c2',ln:'--cln',big:'--cbig',sw:'--csw'};
-const CD={putih:['#ffffff','#111111','#111111','#111111'],navy:['#0f1b2e','#e9d9a6','#c2a25e','#c2a25e'],hijau:['#0e4434','#f6edcf','#d3b363','#d3b363'],kaligrafi:['#ffffff','#161616','#b4b4b4','#c62828']};
+const CD={putih:['#ffffff','#111111','#111111','#111111'],navy:['#0f1b2e','#e9d9a6','#c2a25e','#c2a25e'],hijau:['#0e4434','#f6edcf','#d3b363','#d3b363'],kaligrafi:['#ffffff','#161616','#b4b4b4','#c62828'],bahtera:['#f8f3e8','#0f2233','#b8924a','#b8924a'],latar:['#f8f3e8','#0f2233','#b8924a','#b8924a']};
 const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'';
 function fillColors(){
- const k=S.set.col||{},c=(S.cv||{}).col||{},d=CD[(S.cv||{}).st]||CD.putih,def={bg:d[0],tx:d[1],fr:d[2],ln:d[3],big:'#222222',sw:'#b4b4b4'};
+ const k=S.set.col||{},c=(S.cv||{}).col||{},d=CD[(S.cv||{}).st]||CD.putih,def={bg:d[0],tx:d[1],fr:d[2],ln:d[3],big:(S.cv||{}).st==='bahtera'?'#0d3347':'#222222',sw:(S.cv||{}).st==='bahtera'?'#6f9a9a':'#b4b4b4'};
  Object.keys(KD).forEach(n=>$('k_'+n).value=hex(k[n])||KD[n]);Object.keys(CV).forEach(n=>$('c_'+n).value=hex(c[n])||def[n]);
 }
-const CVK=['ar','ttl','sub','au','pb','st','fa','fl','big'];
+const CVK=['ar','ttl','sub','au','pb','st','fa','fl','big','nt'];
 const FK=['fa','fm','fr','fl'],FD={fa:'Amiri',fm:'Noto Naskh Arabic',fr:'Noto Naskh Arabic',fl:'Georgia'};
+const OF=['pita','orn','mtr','kpl','omb'];
+const img=v=>/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v||'')?v:'';
+function bahtera(c){
+ const k=c.col||{},on=n=>!(c.off||{})[n],bg=hex(k.bg)||'#f8f3e8',tx=hex(k.tx)||'#0f2233',au=hex(k.fr)||'#b8924a',ln=hex(k.ln)||au,d=hex(k.big)||'#0d3347',m=hex(k.sw)||'#6f9a9a';
+ let g='';
+ if(on('orn'))g+=`<g stroke="${ln}" stroke-width=".35" fill="none"><path d="M30 17H71M90 17h41M42 85h34M86 85h34"/><path d="M76 12h9v10h-9zM80.5 10l6.500 7-6.500 7-6.500-7z"/><path d="M81 83.500l1.500 1.500-1.500 1.500-1.500-1.500z" fill="${ln}"/></g>`;
+ g+='<g transform="translate(0 -11)">';
+ if(on('mtr'))g+=`<circle cx="76" cy="146" r="28" fill="${au}" opacity=".22"/><circle cx="76" cy="146" r="35" fill="none" stroke="${au}" stroke-width=".25" opacity=".6"/>`;
+ if(on('kpl'))g+=img(c.img)?`<image href="${img(c.img)}" x="40" y="118" width="76" height="52" preserveAspectRatio="xMidYMax meet"/>`:
+  `<path d="M76 124v40M92 135v29" stroke="${d}" stroke-width=".8"/><path d="M74 127C62 135 55 147 56 158L74 155Z M78 126c13 7 20 18 19 30l-19-3z M93 138c8 4 12 11 12 19l-12-2z" fill="${bg}" stroke="${au}" stroke-width=".6"/><path d="M48 160q28 7 58-2l10-6q-7 17-20 21H62q-10-3-14-13z" fill="${d}"/><path d="M52 164q27 6 55-2" fill="none" stroke="${au}" stroke-width=".7"/>`;
+ if(on('omb'))g+=`<path d="M0 164C30 148 52 186 88 175S130 154 148 160V188C120 180 100 204 62 196S20 178 0 190Z" fill="${m}" opacity=".75"/><path d="M0 158C26 160 40 180 70 182S118 170 148 176V184C112 184 90 200 56 190S16 176 0 184Z" fill="${d}"/><g fill="none" stroke="${au}" stroke-width=".5"><path d="M0 187C28 172 44 200 76 198S124 176 148 186"/><path d="M0 194C34 182 52 210 90 203S134 188 148 194"/><path d="M0 155C32 140 54 180 90 170S132 146 148 150" opacity=".6"/></g>`;
+ g+='</g>';
+ if(on('pita'))g+=`<rect width="9" height="210" fill="${d}"/>`;
+ const t=(v,tag)=>v?`<${tag} dir="auto">${esc(v)}</${tag}>`:'';
+ const fv=['fa','fl'].map(n=>c[n]?`--cf${n[1]}:'${esc(c[n])}';`:'').join('');
+ return `<div class="paper cov bah" style="${fv}background:${bg};color:${tx}">${c.st==='latar'?`<img class="lt" src="${img(c.bgi)||'latar-safinah.jpg'}" alt="">`:`<svg viewBox="0 0 148 210" preserveAspectRatio="none" width="100%" height="100%">${g}</svg>`}<div class="bt" dir="rtl">${img(c.cal)?`<img src="${img(c.cal)}" alt="">`:esc(c.ar||'')}</div><div class="bl">${t(c.ttl||S.title,'b')}${t(c.au,'i')}${t(c.sub,'span')}${t(c.pb,'span')}</div><div class="bn">${esc(c.nt||'')}</div></div>`;
+}
 function coverHTML(){
  const c=S.cv||{},d=(k,cls,v)=>(v=v||c[k])?`<div class="${cls}" dir="auto">${esc(v)}</div>`:'';
+ if(c.st==='bahtera'||c.st==='latar')return bahtera(c);
  const kal=c.st==='kaligrafi';
  /* huruf besar di bawah diambil dari kata terakhir judul Arab */
- const art=kal?`<svg viewBox="0 0 100 80" preserveAspectRatio="none"><path style="fill:var(--csw,#b4b4b4)" d="M4 52C22 14 52 6 100 22L100 31C62 18 34 26 4 52Z"/></svg><span class="hr">${esc((c.big||'').trim()||(c.ar||'كتاب').trim().split(/\s+/).pop())}</span>`:'';
+ const art=kal?`<svg viewBox="0 0 100 80" preserveAspectRatio="none"><path fill="${hex((c.col||{}).sw)||'#b4b4b4'}" d="M4 52C22 14 52 6 100 22L100 31C62 18 34 26 4 52Z"/></svg><span class="hr">${esc((c.big||'').trim()||(c.ar||'كتاب').trim().split(/\s+/).pop())}</span>`:'';
  const fv=['fa','fl'].map(k=>c[k]?`--cf${k[1]}:'${esc(c[k])}';`:'').join('');
  const col=c.col||{},cs=Object.keys(CV).map(k=>hex(col[k])?`${CV[k]}:${col[k]};`:'').join('')+(hex(col.bg)?`background:${col.bg};`:'');
  return `<div class="paper cov ${kal?'kal':esc(c.st||'putih')}" style="${fv}${cs}"><div><div>${d('sub','cs')}</div><div>${d('ar','ca')}<div class="cl"></div>${d('ttl','ct',c.ttl||S.title)}${d('au','cs')}</div><div>${d('pb','cp')}</div></div>${art}</div>`;
@@ -394,7 +423,7 @@ function drawCover(){
  const v=$('cvp');v.innerHTML=coverHTML();
  const el=v.firstChild,px=PAP[S.set.paper][0]*96/25.4;if(v.clientWidth)el.style.zoom=Math.min(v.clientWidth,320)/px;el.style.margin='0 auto';
 }
-function fillCover(){const c=S.cv||{};$('cv_on').checked=!!c.on;CVK.forEach(k=>$('cv_'+k).value=c[k]||(k==='st'?'putih':''));drawCover()}
+function fillCover(){const c=S.cv||{};$('cv_on').checked=!!c.on;OF.forEach(k=>$('o_'+k).checked=!(c.off||{})[k]);CVK.forEach(k=>$('cv_'+k).value=c[k]||(k==='st'?'putih':''));drawCover()}
 function setCover(k,v){S.cv={...S.cv,[k]:v};save();drawCover();clearTimeout(_pt);_pt=setTimeout(buildPA,500)}
 if(document.fonts)document.fonts.addEventListener('loadingdone',()=>{if($('cvp').firstChild)drawCover()});
 CVK.forEach(k=>$('cv_'+k).oninput=e=>setCover(k,e.target.value));
@@ -405,6 +434,16 @@ $('k_x').onclick=()=>{S.set.col={};paint();fillColors()};
 Object.keys(CV).forEach(k=>$('c_'+k).oninput=e=>setCover('col',{...(S.cv||{}).col,[k]:e.target.value}));
 $('c_x').onclick=()=>{setCover('col',{});fillColors()};
 $('cv_st').addEventListener('change',()=>setTimeout(fillColors));
+OF.forEach(k=>$('o_'+k).onchange=e=>setCover('off',{...(S.cv||{}).off,[k]:!e.target.checked}));
+['img','cal','bgi'].forEach(k=>{
+ $('x_'+k).onclick=()=>{$('u_'+k).value='';setCover(k,'')};
+ $('u_'+k).onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const bg=k==='bgi',[pw,ph]=PAP[S.set.paper];let sw=im.width,sh=im.height;
+   /* latar dipotong tengah mengikuti bentuk kertas agar tidak gepeng */
+   if(bg){if(sw/sh>pw/ph)sw=sh*pw/ph;else sh=sw*ph/pw}
+   let m=bg?2480:k==='cal'?1400:900,out;do{const r=Math.min(1,m/Math.max(sw,sh)),cv=document.createElement('canvas');cv.width=Math.max(1,sw*r|0);cv.height=Math.max(1,sh*r|0);cv.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,cv.width,cv.height);out=bg?cv.toDataURL('image/jpeg',.85):cv.toDataURL('image/png');m*=.85}while(out.length>(bg?450000:k==='cal'?300000:180000)&&m>100);URL.revokeObjectURL(u);setCover(k,out)};
+  im.onerror=()=>toast('Gambar tidak bisa dibaca.');im.src=u};
+});
 $('cv_on').onchange=e=>setCover('on',e.target.checked);
 document.querySelector('.tabs button[data-t="t3"]').addEventListener('click',()=>setTimeout(drawCover));
 function vars(){
@@ -675,7 +714,7 @@ $('pr').onclick=async()=>{
   for(let i=0;i<all.length;i++){
    box.innerHTML=all[i]();
    const el=box.firstChild;el.style.height='var(--ph)';el.style.overflow='hidden';
-   const c=await html2canvas(el,{scale:2.5,backgroundColor:'#fff'});
+   const c=await html2canvas(el,{scale:el.classList.contains('cov')?3.3:2.5,backgroundColor:'#fff'});
    if(i)doc.addPage([w,h]);
    doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,w,h);
   }
