@@ -37,6 +37,8 @@ textarea{min-height:90px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .chip{background:rgba(139,111,71,.2);border:1px solid var(--g);color:var(--t);border-radius:10px;padding:6px 12px;font-size:18px;font-family:'Noto Naskh Arabic',serif;cursor:pointer}
 .chip.on{background:var(--g)}
+#pvs{position:sticky;top:0;z-index:3;height:32vh;overflow:auto;border-radius:10px;background:var(--kp,#fff);box-shadow:0 0 0 1px #8b6f47;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+#pvs .paper{min-height:0;pointer-events:none}
 .pv{overflow:auto;border-radius:10px;background:#d9d9d9}
 .paper{-webkit-print-color-adjust:exact;print-color-adjust:exact;position:relative;background:var(--kp,#fff);color:#000;width:var(--pw);min-height:var(--ph);padding:11mm 10mm}
 .ph{display:flex;justify-content:space-between;align-items:center;color:var(--kl,#000);border-bottom:2px solid var(--kg,#000);padding-bottom:3px;margin-bottom:10px;font:italic 700 13px var(--fl,Georgia),serif}
@@ -173,7 +175,7 @@ textarea{min-height:90px}
     <div class="pv" id="cvb"></div>
     <div class="row"><button class="btn pri" id="cv_print">Cetak sampul</button><button class="btn" id="cv_pdf">PDF sampul</button></div>
    </div>
-   <div class="card">
+   <div class="card"><div id="pvs" aria-label="Pratinjau halaman"></div>
     <label>Judul kitab (kanan atas halaman)</label><input id="ti">
     <label>Label kiri atas halaman</label><input id="hl">
     <label>Teks bawah halaman (boleh kosong)</label><input id="ft">
@@ -557,7 +559,9 @@ function nextEmpty(){
  if(o.i!==S.pi){S.pi=o.i;sel=null;save();render()}
  openSh(o.j,o.k);$('sm').focus();
 }
-function drawPaper(){$('pv').innerHTML='<div id="sc">'+paperHTML(cur(),S.pi,sel)+'</div>';fixM($('sc'));fit();liveView();warnFull();progress();clearTimeout(_pt);_pt=setTimeout(buildPA,500)}
+function drawPaper(){$('pv').innerHTML='<div id="sc">'+paperHTML(cur(),S.pi,sel)+'</div>';fixM($('sc'));fit();liveView();livePage();warnFull();progress();clearTimeout(_pt);_pt=setTimeout(buildPA,500)}
+/* pratinjau langsung di tab Atur */
+function livePage(){const v=$('pvs');if(!v.clientWidth)return;const y=v.scrollTop;v.innerHTML=paperHTML(cur(),S.pi,null);v.firstElementChild.style.zoom=v.clientWidth/(PAP[S.set.paper][0]*96/25.4);v.scrollTop=y}
 function render(){
  if(!H||H.obj!==S)H={obj:S,last:JSON.stringify(S.pages),u:[],r:[],key:null,at:0};
  undoState();
@@ -718,7 +722,7 @@ $('pjl').onclick=e=>{const b=e.target.closest('button');if(!b||waiting())return;
  arm(b,()=>{IX.hapus.push(id);const was=IX.active===id;removeProject(id);if(was)show(IX.items[0].id);else{saveIX();listProjects()}})};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('.tabs button,section').forEach(x=>x.classList.remove('on'));
- b.classList.add('on');$(b.dataset.t).classList.add('on');if(b.dataset.t==='t4')listProjects();if(sel)closeSh();fit()});
+ b.classList.add('on');$(b.dataset.t).classList.add('on');if(b.dataset.t==='t4')listProjects();if(sel)closeSh();fit();livePage()});
 const lib=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.appendChild(e)});
 let pdfBusy=false;
 const makePDF=async only=>{
