@@ -146,7 +146,7 @@ textarea{min-height:90px}
    <div class="row"><button class="btn pri" id="afb">Isi otomatis halaman ini</button><button class="btn fix" id="afc">Hapus tanda</button></div>
    <div class="pv" id="pv"></div>
    <p class="hint">Ketuk kata pada kertas untuk mengisi rumus dan makna.</p>
-   <div class="card"><label>Tata letak teks kitab</label><button class="btn" id="hdb">Atur Posisi kepala halaman</button><div class="row" id="alb"><button class="btn" data-al="r" style="padding-left:4px;padding-right:4px">Kanan</button><button class="btn" data-al="c" style="padding-left:4px;padding-right:4px">Tengah</button><button class="btn" data-al="l" style="padding-left:4px;padding-right:4px">Kiri</button><button class="btn" data-al="j" style="padding-left:4px;padding-right:4px">Penuh</button></div>
+   <div class="card"><label>Tata letak teks kitab</label><button class="btn" id="hdb">Atur Posisi kepala halaman</button><p class="hint">Tombol di bawah berlaku untuk semua baris. Untuk satu baris saja, pakai Atur rata per baris.</p><button class="btn" id="pbb">Atur rata per baris</button><div class="row" id="alb"><button class="btn" data-al="r" style="padding-left:4px;padding-right:4px">Kanan</button><button class="btn" data-al="c" style="padding-left:4px;padding-right:4px">Tengah</button><button class="btn" data-al="l" style="padding-left:4px;padding-right:4px">Kiri</button><button class="btn" data-al="j" style="padding-left:4px;padding-right:4px">Penuh</button></div>
     <label>Jarak antar kata (mendatar): <span id="v_mc"></span> px</label><input type="range" id="mc" min="4" max="40">
     <label>Jarak antar baris (tegak): <span id="v_lg"></span> px</label><input type="range" id="lg" min="0" max="60"></div>
    <div class="row"><button class="btn" id="ap">Tambah halaman</button><button class="btn dg" id="dp">Hapus halaman</button></div>
@@ -405,7 +405,7 @@ function paperHTML(p,idx,sl){
    if(m){L.p=m;L.drop=Math.max(L.drop,m.drop)}
   });
   lines.forEach((L,li)=>{
-   const al=s.al||'r',used=Math.max(L.a-gap,...L.it.flatMap(t=>t.m?t.m.parts.map(q=>q.x+q.len*c):[])),free=Math.max(0,LW-used);
+   const al=(b[0]&&b[0].al)||s.al||'r',used=Math.max(L.a-gap,...L.it.flatMap(t=>t.m?t.m.parts.map(q=>q.x+q.len*c):[])),free=Math.max(0,LW-used);
    const off=al==='c'?free/2:al==='l'?free:0,add=al==='j'&&li<lines.length-1&&L.it.length>1?free/(L.it.length-1):0;
    L.it.forEach((t,k)=>{const d=off+add*k;t.xa+=d;if(t.m)t.m.parts.forEach(q=>q.x+=d)});
   });
@@ -1072,6 +1072,27 @@ $('afb').onclick=()=>{
 $('afc').onclick=()=>{cur().b.flat().forEach(w=>delete w.au);save();drawPaper()};
 $('jpb').onclick=()=>{const n=Math.round(+$('jp').value);if(!(n>=1&&n<=S.pages.length)){toast('Isi nomor 1 sampai '+S.pages.length);return}
  S.pi=n-1;sel=null;store(IX.active,S);drawPaper();$('jp').value='';$('jp').blur()};
+/* rata per baris: saat mode aktif, ketuk baris untuk ganti Kanan → Tengah → Kiri */
+let pbOn=false;
+$('pbb').onclick=function(){pbOn=!pbOn;this.classList.toggle('pri',pbOn);this.textContent=pbOn?'Selesai atur per baris':'Atur rata per baris';if(pbOn){toast('Ketuk tulisan di baris yang mau diubah');$('pv').scrollIntoView({block:'start'})}};
+$('pv').addEventListener('click',e=>{if(!pbOn||hdE)return;e.stopPropagation();const o=e.target.closest('[data-b]');if(!o)return;const w=cur().b[o.dataset.b][0];w.al={r:'c',c:'l',l:'r'}[w.al||S.set.al||'r']||'r';save();drawPaper()},true);
+/* teks utama langsung dipakai begitu selesai mengetik */
+$('nt').addEventListener('change',()=>{if($('nt').value.trim())$('add').click()});
+/* pratinjau langsung di atas kotak ketik */
+const lvBox=document.createElement('div');let lvT;
+lvBox.style.cssText='display:none;height:24vh;overflow:auto;background:#fff;border-radius:10px;margin-bottom:8px';
+$('nt').before(lvBox);
+function lvDraw(){
+ const p=cur(),c=JSON.parse(JSON.stringify(p)),t=$('nt');applyText(c,t.value);
+ lvBox.innerHTML=paperHTML(c,S.pi,null);const el=lvBox.firstElementChild;fixM(lvBox);
+ const z=lvBox.clientWidth/el.offsetWidth;el.style.zoom=z;
+ /* ikuti baris tempat kursor */
+ const i=t.value.slice(0,t.selectionStart).split('\n').filter(l=>l.trim()).length-(t.value.slice(0,t.selectionStart).split('\n').pop().trim()?1:0);
+ const b=lvBox.querySelectorAll('.blk')[Math.max(0,i)];if(b)lvBox.scrollTop+=b.getBoundingClientRect().top-lvBox.getBoundingClientRect().top-8;
+}
+$('nt').addEventListener('focus',()=>{lvBox.style.display='block';$('nt').style.height='20vh';lvDraw();setTimeout(()=>lvBox.scrollIntoView({block:'start',behavior:'smooth'}),350)});
+['input','keyup','click'].forEach(n=>$('nt').addEventListener(n,()=>{clearTimeout(lvT);lvT=setTimeout(lvDraw,250)}));
+$('nt').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('nt')){lvBox.style.display='none';$('nt').style.height=''}},300));
 </script>
 </body>
 </html>
